@@ -1,0 +1,115 @@
+# PaperTrail architecture
+
+## 1. Assessment of the v2 codebase (starting point)
+
+| Area | Finding |
+| --- | --- |
+| Architecture | Single-page React 18 app, hash routing in `App.jsx`, all state in `App` plus `localStorage` hooks. No service layer. |
+| Features | Overview, library, details, SVG citation map, gap explorer, reading shelf, manual add, search/sort. |
+| Data model | Numeric ids, `citations` as a bare number, `cites` as hand-entered ids, no provenance, no status, notes or tags. |
+| Persistence | `localStorage` only. User papers could be added but not edited or deleted. |
+| Honesty problems | Sample records looked real (plausible DOIs, journals, counts). Citation edges were hand-written with no way to tell verified from illustrative. Gap cards were hand-written text presented as analysis. |
+| Quality issues | O(E) edge lookup inside an O(n²) loop, fixed 260 layout iterations regardless of size, modal effect re-running on every parent render, no input validation, no error states. |
+| UI | Strong editorial identity (forest/neutral palette, Lora + DM Sans/Mono). Kept intact. |
+
+## 2. Target architecture
+
+```
+React UI (views, components)
+   │  uses
+   ├── useLibrary (state, optimistic updates, rollback)
+   │      │  talks to one interface
+   │      ├── repo/local.js    localStorage  (default, no account)
+   │      └── repo/cloud.js    Supabase PostgREST over fetch ── auth.js (Supabase Auth)
+   └── metadata/service.js     unified provider facade
+          ├── openalex.js      api.openalex.org
+          └── crossref.js      api.crossref.org
+Pure logic (no React, no network): papers.js, graph.js, gaps.js, export.js, insights.js, doi.js, migrate.js
+```
+
+Rules: UI never calls a provider directly; providers never touch the DOM; pure logic has no side effects, which is why it is fully unit-tested.
+
+### Backend decision: Supabase (PostgreSQL + Auth + RLS), no custom server
+
+| Option | Verdict |
+| --- | --- |
+| **Supabase** | **Chosen.** Managed Postgres and Auth, authorization enforced *in the database* by Row Level Security, free tier, no server to run, works with a static Vite SPA on Vercel. |
+| Node + PostgreSQL | Equally capable but needs hosting, session management, password hashing, rate limiting and migrations of our own: more infrastructure and more security surface for the same result. |
+
+OpenAlex and Crossref are public, CORS-enabled and need no secrets, so no proxy server is required. If a future provider needs a secret, add a serverless function; do not put the key in the frontend.
+
+The Supabase client is ~60 lines of `fetch` (`auth.js`, `repo/cloud.js`) instead of `@supabase/supabase-js`, which keeps the dependency list unchanged and makes the whole data path testable with a mock `fetch`.
+
+## 3. Data model
+
+A paper (client shape):
+
+| Field | Notes |
+| --- | --- |
+| `id` | UUID (client generated); sample records use `demo-N` |
+| `origin` | `openalex` · `crossref` · `manual` · `demo`. Drives the provenance badge. |
+| `title, authors[], year, journal, publisher, doi, abstract, keywords[], topic, url` | `doi` is normalised lower-case; empty strings / `null` mean *not provided*, never guessed |
+| `citations` + `citationInfo {source, retrievedAt}` | External count with its source and date. `citationInfo` is `null` for manual and sample records. |
+| `references {dois[], openalexIds[], source}` | Provider-supplied reference list, used only to build **verified** edges |
+| `externalIds {openalex}`, `source {provider, id, retrievedAt}` | Where the metadata came from |
+| `editedFields[]` | Provider fields the user changed |
+| `notes, tags[], status, saved, collectionIds[]` | The user's own data |
+| `cites[]` | Citations the user declared (shown as "entered by you", never as verified) |
+
+Edge basis (computed, not stored): `verified` · `manual` · `demo` · `keyword` (see `lib/graph.js`).
+
+## 4. Database schema (`supabase/schema.sql`)
+
+| Table | Purpose | Key constraints |
+| --- | --- | --- |
+| `papers` | One row per saved paper | `user_id default auth.uid()`; title 1–500 chars; DOI regex; `status` and `origin` enums; unique `(user_id, lower(doi))` and unique `(user_id, openalex id)` to block duplicates; `unique (id, user_id)` |
+| `collections` | User collections | unique `(id, user_id)`; name 1–120 chars |
+| `paper_collections` | Many-to-many | composite foreign keys `(paper_id,user_id)` and `(collection_id,user_id)` so a link can never join two users' rows |
+| `directions` | Saved research directions | primary key `(user_id, id)` |
+| `activity` | Recent activity | text ≤ 300 chars |
+| `preferences` | Theme, citation style | primary key `user_id` |
+
+**Security model**
+
+- Every table has Row Level Security enabled with one policy: `using (user_id = auth.uid()) with check (user_id = auth.uid())`.
+- `anon` has all privileges revoked; only `authenticated` can read or write, and only its own rows.
+- The client never sends `user_id`; the database fills it from the JWT. A tampered client cannot write as someone else because of `with check`.
+- Passwords are hashed and sessions issued by Supabase Auth; the app only sees tokens. The anon key is public by design. The `service_role` key must never be used in the frontend.
+- Input is validated in the UI (`validatePaperInput`) and again by database `check` constraints. React escapes rendered text; URLs are restricted to http(s).
+- Spreadsheet formula injection is neutralised in CSV export.
+- Rate limiting: Supabase Auth rate-limits sign-ups and sign-ins per project (configure in the dashboard); the UI surfaces 429s distinctly. API providers' own limits are surfaced the same way.
+
+`manual_cites` is a `uuid[]` without foreign keys (a deliberate simplification); dangling ids are ignored when graphs are built.
+
+## 5. API integrations
+
+| | OpenAlex | Crossref |
+| --- | --- | --- |
+| Base | `https://api.openalex.org` | `https://api.crossref.org` |
+| Keyword search | `/works?search=…&page=&per-page=` | `/works?query.bibliographic=…&rows=&offset=` |
+| Author search | `filter=raw_author_name.search:…` | `query.author=…` |
+| DOI | `/works/https://doi.org/{doi}` | `/works/{doi}` |
+| Citing works | `filter=cites:{id}` | not available |
+| References | `referenced_works` → `filter=openalex:W1\|W2…` | `reference[].DOI` (publisher-deposited, often partial) |
+| Abstract | `abstract_inverted_index` (rebuilt in order) | JATS XML (tags stripped) |
+| Polite pool | `mailto` param | `mailto` param |
+
+Behaviour: 12 s timeout, `AbortController` cancellation of superseded searches, errors mapped to `ServiceError` codes (`network`, `timeout`, `rate_limited`, `not_found`, …), automatic fallback OpenAlex → Crossref with the failure reported to the user, never silent. Pagination: OpenAlex caps deep paging at 10,000 results; the UI limits accordingly.
+
+Not verified against the live APIs in the authoring environment (no network): parameter names follow the public documentation, and tests use synthetic fixtures shaped like the documented responses. Check the first real search after deployment, especially author search.
+
+## 6. Research-gap method
+
+See `src/lib/gaps.js` (`GAP_METHOD`, `GAP_LIMITATIONS`, shown in the UI). In short: themes = topics + keywords with at least *n* papers; list pairs that never co-occur on a paper; rank by support and by how few citation links join the groups; attach supporting papers; generate the question from a fixed template. Output is labelled *Potential research direction / Underexplored area in this collection / Evidence requiring further literature review*. It never claims a verified gap.
+
+## 7. Testing
+
+`npm test` runs Node's built-in test runner (no dependencies), 58 cases covering: DOI validation, metadata normalisation (both providers), unified service (pagination, fallback, errors, timeouts), duplicate detection, validation and CRUD, filtering and sorting, graph construction and edge classification, statistics, gap analysis, insights, BibTeX/CSV/citation formats, local persistence and v2 migration, local→cloud migration, auth client (validation, sessions, refresh, errors), cloud repository (headers, error mapping, rollback inputs) and static checks of the schema's RLS coverage and for committed secrets.
+
+What the tests do **not** prove: the SQL has not been executed against Postgres, so RLS behaviour is verified by static inspection only; provider calls are mocked. Before going live, create a second test user in Supabase and confirm that user A cannot read or modify user B's rows (for example with the dashboard's "impersonate user" or two browser sessions).
+
+## 8. Extending
+
+- **New provider:** implement `{id, search, byDoi}` returning the normalised shape from `metadata/normalize.js`, add it to the list in `createMetadataService`.
+- **New storage backend:** implement the `repo` interface in `repo/local.js` and pass it to `useLibrary`.
+- **New citation style:** add a formatter to `CITATION_STYLES` in `export.js` that returns `{text, missing}`.

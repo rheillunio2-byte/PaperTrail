@@ -1,15 +1,39 @@
-// Graph helpers: edges, deterministic force layout, and gap analysis.
+// Graph helpers: edge construction with honest relationship classification, layout, statistics and filtering.
+//
+// Edge basis (how we know the link exists):
+//   verified : the citing paper's provider-supplied reference list contains the cited paper (matched by DOI or OpenAlex id)
+//   manual   : the user declared it
+//   demo     : illustrative link between sample records
+//   keyword  : NOT a citation, only shared keywords (kind === 'related')
+// A citation COUNT never creates an edge: counts say how often a paper is cited, not by which papers.
 
-export function buildEdges(papers) {
-  const ids = new Set(papers.map((p) => p.id));
-  const edges = [];
-  papers.forEach((p) => (p.cites || []).forEach((t) => { if (ids.has(t)) edges.push({ from: p.id, to: t, kind: 'cites' }); }));
-  // Dashed "related" links: shared keywords between papers that do not already cite each other.
-  for (let i = 0; i < papers.length; i++) for (let j = i + 1; j < papers.length; j++) {
-    const a = papers[i], b = papers[j];
-    const linked = edges.some((e) => (e.from === a.id && e.to === b.id) || (e.from === b.id && e.to === a.id));
-    const shared = a.keywords.filter((k) => b.keywords.includes(k));
-    if (!linked && shared.length) edges.push({ from: a.id, to: b.id, kind: 'related', shared });
+export const BASIS_LABEL = { verified: 'Verified from provider reference list', manual: 'Entered by you', demo: 'Sample (illustrative)', keyword: 'Shared keywords (not a citation)' };
+
+export function buildEdges(papers, { includeRelated = true } = {}) {
+  const byOa = new Map(), byDoi = new Map(), byId = new Map();
+  papers.forEach((p) => { byId.set(p.id, p); if (p.externalIds?.openalex) byOa.set(p.externalIds.openalex, p); if (p.doi && !p.demo) byDoi.set(p.doi.toLowerCase(), p); });
+  const key = (a, b) => `${a}>${b}`;
+  const cites = new Map();
+  const add = (from, to, basis, source) => {
+    if (from === to) return; const k = key(from, to); const prev = cites.get(k);
+    const rank = { verified: 3, manual: 2, demo: 1 };
+    if (!prev || rank[basis] > rank[prev.basis]) cites.set(k, { from, to, kind: 'cites', basis, source: source || null, alsoManual: prev ? prev.alsoManual || prev.basis === 'manual' : false });
+    else if (basis === 'manual') prev.alsoManual = true; // a stronger (verified) edge already exists; remember the user declared it too
+  };
+  papers.forEach((p) => {
+    (p.references?.openalexIds || []).forEach((id) => { const t = byOa.get(id); if (t) add(p.id, t.id, 'verified', p.references.source); });
+    (p.references?.dois || []).forEach((d) => { const t = byDoi.get(String(d).toLowerCase()); if (t) add(p.id, t.id, 'verified', p.references.source); });
+    (p.cites || []).forEach((id) => { if (byId.has(id)) add(p.id, id, p.demo && byId.get(id).demo ? 'demo' : 'manual'); });
+  });
+  const edges = [...cites.values()];
+  if (includeRelated) {
+    const linked = new Set(edges.flatMap((e) => [key(e.from, e.to), key(e.to, e.from)]));
+    const kwSets = papers.map((p) => new Set(p.keywords || []));
+    for (let i = 0; i < papers.length; i++) for (let j = i + 1; j < papers.length; j++) {
+      if (linked.has(key(papers[i].id, papers[j].id))) continue;
+      const shared = [...kwSets[i]].filter((k) => kwSets[j].has(k));
+      if (shared.length) edges.push({ from: papers[i].id, to: papers[j].id, kind: 'related', basis: 'keyword', shared });
+    }
   }
   return edges;
 }
@@ -22,8 +46,9 @@ export function layout(papers, edges, w = 900, h = 520) {
     const a = (i / Math.max(n, 1)) * Math.PI * 2;
     pos.set(p.id, { x: w / 2 + Math.cos(a) * w * 0.3, y: h / 2 + Math.sin(a) * h * 0.3, vx: 0, vy: 0 });
   });
-  for (let it = 0; it < 260; it++) {
-    const cool = 1 - it / 260;
+  const ITER = n > 150 ? 70 : n > 60 ? 140 : 260;
+  for (let it = 0; it < ITER; it++) {
+    const cool = 1 - it / ITER;
     papers.forEach((a) => papers.forEach((b) => {
       if (a.id >= b.id) return;
       const pa = pos.get(a.id), pb = pos.get(b.id);
@@ -33,7 +58,7 @@ export function layout(papers, edges, w = 900, h = 520) {
     }));
     edges.forEach((e) => {
       const pa = pos.get(e.from), pb = pos.get(e.to); if (!pa || !pb) return;
-      const rest = e.kind === 'cites' ? 190 : 250, k = e.kind === 'cites' ? 0.02 : 0.008;
+      const strong = e.kind === 'cites'; const rest = strong ? 190 : 250, k = strong ? 0.02 : 0.008;
       const dx = pb.x - pa.x, dy = pb.y - pa.y, d = Math.max(Math.hypot(dx, dy), 1), f = (d - rest) * k;
       pa.vx += (dx / d) * f; pa.vy += (dy / d) * f; pb.vx -= (dx / d) * f; pb.vy -= (dy / d) * f;
     });
@@ -53,7 +78,7 @@ export function layout(papers, edges, w = 900, h = 520) {
   });
   // Push apart any nodes that still sit too close, so circles and labels never collide.
   const MIN = 135, ids = [...pos.keys()];
-  for (let it = 0; it < 80; it++) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+  for (let it = 0; it < (n > 150 ? 20 : 80); it++) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
     const a = pos.get(ids[i]), b = pos.get(ids[j]);
     let dx = b.x - a.x, dy = b.y - a.y; let d = Math.hypot(dx, dy);
     if (d >= MIN) continue;
@@ -66,15 +91,51 @@ export function layout(papers, edges, w = 900, h = 520) {
 }
 
 export function relatedTo(paper, papers, edges) {
-  const out = [];
-  papers.forEach((p) => {
-    if (p.id === paper.id) return;
-    const e = edges.find((x) => (x.from === paper.id && x.to === p.id) || (x.to === paper.id && x.from === p.id));
-    if (!e) return;
+  const byId = new Map(papers.map((p) => [p.id, p])); const out = [];
+  edges.forEach((e) => {
+    if (e.from !== paper.id && e.to !== paper.id) return;
+    const other = byId.get(e.from === paper.id ? e.to : e.from); if (!other) return;
     const rel = e.kind === 'cites' ? (e.from === paper.id ? 'Cited by this paper' : 'Cites this paper') : `Shares: ${e.shared.join(', ')}`;
-    out.push({ paper: p, rel, kind: e.kind });
+    out.push({ paper: other, rel, kind: e.kind, basis: e.basis, direction: e.kind === 'cites' ? (e.from === paper.id ? 'out' : 'in') : null });
   });
-  return out.sort((a, b) => (a.kind === 'cites' ? -1 : 1) - (b.kind === 'cites' ? -1 : 1));
+  return out.sort((a, b) => (a.kind === 'cites' ? 0 : 1) - (b.kind === 'cites' ? 0 : 1));
+}
+
+/** Direct neighbours of a paper, split by citation direction. */
+export function neighbours(id, edges) {
+  const out = new Set(), inn = new Set(), rel = new Set();
+  edges.forEach((e) => {
+    if (e.kind === 'cites') { if (e.from === id) out.add(e.to); if (e.to === id) inn.add(e.from); } else if (e.from === id) rel.add(e.to); else if (e.to === id) rel.add(e.from);
+  });
+  return { references: [...out], citedBy: [...inn], related: [...rel] };
+}
+
+/** Subset of the graph. opts: {bases:Set|null, topic, yearFrom, yearTo, showRelated, ids:Set|null}. Edges are kept only when both ends survive. */
+export function filterGraph(papers, edges, { bases = null, topic = 'all', yearFrom = null, yearTo = null, showRelated = true, hideIsolated = false } = {}) {
+  let ps = papers.filter((p) => (topic === 'all' || p.topic === topic) && (yearFrom == null || (p.year ?? 0) >= yearFrom) && (yearTo == null || (p.year ?? 1e9) <= yearTo));
+  const ids = new Set(ps.map((p) => p.id));
+  const es = edges.filter((e) => ids.has(e.from) && ids.has(e.to) && (e.kind === 'related' ? showRelated : (!bases || bases.has(e.basis))));
+  if (hideIsolated) { const used = new Set(es.flatMap((e) => [e.from, e.to])); ps = ps.filter((p) => used.has(p.id)); }
+  return { papers: ps, edges: es };
+}
+
+/** Descriptive statistics of the citation network INSIDE this collection (not the wider literature). */
+export function networkStats(papers, edges) {
+  const cit = edges.filter((e) => e.kind === 'cites');
+  const n = papers.length; const inDeg = new Map(), outDeg = new Map();
+  papers.forEach((p) => { inDeg.set(p.id, 0); outDeg.set(p.id, 0); });
+  cit.forEach((e) => { outDeg.set(e.from, (outDeg.get(e.from) || 0) + 1); inDeg.set(e.to, (inDeg.get(e.to) || 0) + 1); });
+  // connected components over citation links (undirected)
+  const parent = new Map(papers.map((p) => [p.id, p.id])); const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+  cit.forEach((e) => parent.set(find(e.from), find(e.to)));
+  const comps = new Set(papers.map((p) => find(p.id)));
+  const byBasis = cit.reduce((a, e) => ({ ...a, [e.basis]: (a[e.basis] || 0) + 1 }), {});
+  const top = [...inDeg.entries()].filter(([, d]) => d > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, d]) => ({ id, inDegree: d }));
+  return {
+    papers: n, citationLinks: cit.length, byBasis, keywordLinks: edges.length - cit.length,
+    density: n > 1 ? cit.length / (n * (n - 1)) : 0, components: n ? comps.size : 0,
+    isolated: papers.filter((p) => !inDeg.get(p.id) && !outDeg.get(p.id)).length, mostCitedInCollection: top,
+  };
 }
 
 // Counts citation links that exist between the two topics in the current collection.

@@ -73,18 +73,30 @@ Not sure where to start? Look for issues labelled `good first issue`, or pick so
 
 ## 🗂 Project layout
 
-| Path | What lives there |
-| --- | --- |
-| `src/App.jsx` | Hash routing, global state, modals and toasts |
-| `src/views/` | One file per page: Overview, Library, Connections, Gaps, Shelf |
-| `src/components/` | Reusable pieces: Nav, PaperCard, PaperDetail, AddPaper, CitationMap, UI primitives |
-| `src/lib/` | Pure logic (graph layout and analysis) and persistence hooks |
-| `src/data/seed.js` | Demonstration records, collections and sample research directions |
-| `src/styles/` | `tokens.css` (colours, type, spacing) and `app.css` |
-| `public/brand/` | Logo, icon, light logo and favicon (SVG) |
-| `public/images/` | Original in-app illustrations |
-| `docs/` | README and CONTRIBUTING banner, workflow and divider SVGs |
-| `images/` | README screenshots |
+```text
+src/
+├── App.jsx            routing, dialogs, wiring
+├── data/seed.js       clearly labelled SAMPLE records
+├── lib/               pure logic + services (no React unless named use*.js)
+│   ├── metadata/      OpenAlex + Crossref clients and the unified service
+│   ├── repo/          local and Supabase repositories (same interface)
+│   └── …              papers, graph, gaps, export, insights, auth
+├── components/        UI building blocks and dialogs
+├── views/             Overview, Library, Discover, Connections, Gaps, Shelf
+├── styles/            tokens.css, app.css, extra.css
+├── testing/           shared test fixtures (synthetic data)
+└── test/              automated tests (*.test.js)
+```
+
+Keep UI, services and pure logic separate. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## 🧪 Tests
+
+```bash
+npm test      # Node's built-in runner, no extra dependencies
+```
+
+Add or update tests with every change to `src/lib`. Test fixtures must be clearly synthetic; never paste real publication records and never commit credentials. Do not describe a test as passing unless you ran it.
 
 ## 🎨 Design principles
 
@@ -149,6 +161,9 @@ The banner, workflow and divider in `docs/` are animated SVGs. GitHub plays them
 - Keep each file small and give it a `<title>` for accessibility.
 
 ## 🔍 Honesty about research data
+
+> Metadata comes from providers and is attributed (source + retrieval date). Citation counts never create citation links. Sample records are labelled. Gap output is always framed as a prompt for further literature review.
+
 
 PaperTrail deals with academic information, so accuracy of what it claims matters.
 

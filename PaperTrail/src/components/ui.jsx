@@ -99,7 +99,7 @@ export function ProvenanceBadge({ origin, edited }) {
   return <span className={`prov ${cls}`} title={title + (edited ? '. Some fields were edited by you.' : '')}><Icon size={12} aria-hidden="true" />{label}{edited ? ' · edited' : ''}</span>;
 }
 
-export const STATUS_LABEL = { none: 'No status', 'to-read': 'To read', reading: 'Reading', completed: 'Completed' };
+export const STATUS_LABEL = { none: 'No status', 'to-read': 'To read', reading: 'Reading', completed: 'Completed', important: 'Important', archived: 'Archived' };
 export function StatusPill({ status }) { return status && status !== 'none' ? <span className={`status-pill s-${status}`}>{STATUS_LABEL[status]}</span> : null; }
 
 export function ConfirmDialog({ title, children, confirmLabel = 'Delete', danger = true, onConfirm, onClose }) {

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, ArrowUpRight, Clock3, Trash2 } from 'lucide-react';
+import { Search, ArrowUpRight, Clock3, Trash2, Hash, Table2, Telescope, BookOpenCheck } from 'lucide-react';
+import { ColumnChart } from '../components/charts.jsx';
 import { Img } from '../components/ui.jsx';
 import PaperCard from '../components/PaperCard.jsx';
 import CitationMap from '../components/CitationMap.jsx';
@@ -16,7 +17,7 @@ function Bars({ rows, label, valueKey = 'n', nameKey }) {
   return <ul className="bars" aria-label={label}>{rows.map((r) => <li key={r[nameKey]}><span className="bar-name" title={String(r[nameKey])}>{r[nameKey]}</span><span className="bar-track" aria-hidden="true"><i style={{ width: `${(r[valueKey] / max) * 100}%` }} /></span><b>{r[valueKey]}</b></li>)}</ul>;
 }
 
-export default function Overview({ papers, collections, edges, recent, activity, toggleSave, open, go, searchFor, openCollection, onDiscover, onRemoveDemo, status }) {
+export default function Overview({ papers, collections, edges, recent, activity, searches = [], toggleSave, open, go, searchFor, openCollection, onDiscover, onAddDoi, onExploreTopic, onRemoveDemo, status }) {
   const [q, setQ] = useState('');
   const byId = new Map(papers.map((p) => [p.id, p]));
   const recentPapers = recent.map((id) => byId.get(id)).filter(Boolean).slice(0, 3);
@@ -24,6 +25,8 @@ export default function Overview({ papers, collections, edges, recent, activity,
   const savedPapers = papers.filter((p) => p.saved);
   const ins = useMemo(() => computeInsights(papers), [papers]);
   const empty = papers.length === 0;
+  const days = useMemo(() => { const out = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000); const key = d.toISOString().slice(0, 10); out.push({ label: key.slice(5), value: activity.filter((a) => new Date(a.at).toISOString().slice(0, 10) === key).length }); } return out; }, [activity]);
+  const readingNow = papers.filter((p) => p.status === 'reading');
   return (
     <div className="page overview">
       <section className="hero">
@@ -36,7 +39,13 @@ export default function Overview({ papers, collections, edges, recent, activity,
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your library" aria-label="Search your library" />
             <button type="submit" className="btn btn-primary btn-sm">Search</button>
           </form>
-          <p className="muted small">Want something new? <button type="button" className="link-btn" onClick={onDiscover}>Search OpenAlex &amp; Crossref</button></p>
+          <div className="quick-actions" role="group" aria-label="Quick actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={onDiscover}><Search size={14} />Search publications</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onAddDoi}><Hash size={14} />Add by DOI</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('matrix')}><Table2 size={14} />Literature matrix</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('gaps')}><Telescope size={14} />Explore gaps</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('shelf')}><BookOpenCheck size={14} />{readingNow.length ? `Continue reading (${readingNow.length})` : 'Reading workspace'}</button>
+          </div>
           {ins.sampleCount > 0 && <p className="sample-banner small">Your library includes <b>{ins.sampleCount} illustrative sample papers</b> (not real publications). <button type="button" className="link-btn" onClick={onRemoveDemo}><Trash2 size={13} />Remove samples</button></p>}
         </div>
         <Img src="hero-research-desk.svg" alt="Illustration of stacked papers with a trail of connected nodes" ratio="5 / 4" className="hero-art" />
@@ -46,7 +55,7 @@ export default function Overview({ papers, collections, edges, recent, activity,
         <section className="block" aria-labelledby="insights-h">
           <header className="block-head"><div><p className="eyebrow">Your library</p><h2 id="insights-h">Research at a glance</h2></div></header>
           <div className="stat-row">
-            {[['Papers', ins.total], ['Completed', ins.byStatus.completed], ['Reading', ins.byStatus.reading], ['To read', ins.byStatus['to-read']], ['Bookmarked', ins.saved]].map(([l, n]) => <div className="stat" key={l}><b>{n}</b><span>{l}</span></div>)}
+            {[['Papers', ins.total], ['Currently reading', ins.byStatus.reading], ['Completed', ins.byStatus.completed], ['Favorites', ins.saved], ['Collections', collections.length]].map(([l, n]) => <div className="stat" key={l}><b>{n}</b><span>{l}</span></div>)}
           </div>
           <div className="insight-grid">
             <div className="panel"><h3>Papers by publication year</h3>{ins.years.length ? <Bars rows={ins.years.slice(-8)} label="Papers by year" nameKey="year" /> : <p className="muted small">No publication years recorded yet.</p>}</div>
@@ -60,10 +69,18 @@ export default function Overview({ papers, collections, edges, recent, activity,
         </section>
       )}
 
+      {!empty && readingNow.length > 0 && <section className="block"><header className="block-head"><div><p className="eyebrow">In progress</p><h2>Currently reading</h2></div><button type="button" className="link-btn" onClick={() => go('shelf')}>Open workspace <ArrowUpRight size={14} /></button></header>
+        <ul className="mini-list wide">{readingNow.slice(0, 4).map((p) => <li key={p.id}><button type="button" onClick={() => open(p)}><span>{p.title}</span><small>{authorLine(p)} · {p.workspace.progress}% read</small><span className="mini-progress" aria-hidden="true"><i style={{ width: `${p.workspace.progress}%` }} /></span></button></li>)}</ul></section>}
       {!empty && <section className="block">
-        <header className="block-head"><div><p className="eyebrow">Pick up where you left off</p><h2>Continue reading</h2></div><button type="button" className="link-btn" onClick={() => go('library')}>All papers <ArrowUpRight size={14} /></button></header>
-        <div className="card-grid three">{continueList.map((p, i) => <PaperCard key={p.id} paper={p} compact saved={p.saved} onSave={() => toggleSave(p.id)} onOpen={() => open(p)} index={i} />)}</div>
+        <header className="block-head"><div><p className="eyebrow">Recently viewed</p><h2>Pick up where you left off</h2></div><button type="button" className="link-btn" onClick={() => go('library')}>All papers <ArrowUpRight size={14} /></button></header>
+        {recentPapers.length ? <div className="card-grid three">{recentPapers.map((p, i) => <PaperCard key={p.id} paper={p} compact saved={p.saved} onSave={() => toggleSave(p.id)} onOpen={() => open(p)} index={i} />)}</div> : <p className="muted small">Papers you open will appear here.</p>}
+        {ins.recentlyAdded.length > 0 && <><h3 className="sub-h">Recently added</h3><ul className="mini-list wide">{ins.recentlyAdded.slice(0, 4).map((p) => <li key={p.id}><button type="button" onClick={() => open(p)}><span>{p.title}</span><small>{authorLine(p)} · added {p.addedAt.slice(0, 10)}</small></button></li>)}</ul></>}
       </section>}
+      {!empty && <section className="block"><div className="insight-grid">
+        <div className="panel"><h3>Research activity, last 14 days</h3><ColumnChart data={days} label="Library changes per day" unit="changes" height={140} />{days.every((d) => d.value === 0) && <p className="muted small">No changes recorded in this period.</p>}</div>
+        <div className="panel"><h3>Frequently explored topics</h3>{searches.length ? <div className="chip-filter tight">{searches.map((s) => <button type="button" key={s.q} onClick={() => onExploreTopic(s.q)} title={`Searched ${s.n} time${s.n === 1 ? '' : 's'}`}>{s.q}{s.n > 1 ? ` · ${s.n}` : ''}</button>)}</div> : <p className="muted small">Topics you search for will appear here. This list is kept in this browser only.</p>}
+          {ins.topTopics.length > 0 && <><h4>Topics in your library</h4><div className="chip-filter tight">{ins.topTopics.slice(0, 5).map((t) => <button type="button" key={t.topic} onClick={() => searchFor(t.topic)}>{t.topic} · {t.n}</button>)}</div></>}</div>
+      </div></section>}
 
       {collections.length > 0 && <section className="block">
         <header className="block-head"><div><p className="eyebrow">Your collections</p><h2>Ways into the literature</h2></div></header>

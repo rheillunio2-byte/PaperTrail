@@ -23,12 +23,25 @@ export function createMetadataService({ providers, fetchImpl, mailto } = {}) {
 
   return {
     providers: list.map((p) => p.id),
-    /** mode: 'keyword' | 'author'. Returns {results,total,page,perPage,provider,retrievedAt,warnings}. */
-    async search({ text, mode = 'keyword', page = 1, perPage = 20, provider, signal } = {}) {
+    /** mode: 'keyword' | 'author'. filters: {author, yearFrom, yearTo, type, openAccess, minCitations, field, journal}. sort: relevance|newest|oldest|cited.
+     *  Returns {results,total,page,perPage,provider,retrievedAt,warnings}. Filters a provider cannot apply are reported in `warnings`, never silently dropped. */
+    async search({ text, mode = 'keyword', filters = {}, sort = 'relevance', page = 1, perPage = 20, provider, signal } = {}) {
       const t = (text || '').trim();
-      if (t.length < 2) throw new ServiceError('Enter at least two characters to search.', { code: 'bad_input' });
-      if (isValidDoi(t)) { const r = await this.lookupDoi(t, { provider, signal }); return { results: [r.paper], total: 1, page: 1, perPage, provider: r.paper.source.provider, retrievedAt: r.paper.source.retrievedAt, warnings: r.warnings }; }
-      return firstOk(provider, (p) => p.search({ query: mode === 'author' ? '' : t, author: mode === 'author' ? t : '', page, perPage, signal }));
+      const f = { ...filters }; if (mode === 'author' && t) f.author = t;
+      const hasFilter = Object.values(f).some((v) => v !== undefined && v !== '' && v !== null && v !== false);
+      if (t.length < 2 && !hasFilter) throw new ServiceError('Enter at least two characters or choose a filter to search.', { code: 'bad_input' });
+      if (t && mode !== 'author' && isValidDoi(t)) { const r = await this.lookupDoi(t, { provider, signal }); return { results: [r.paper], total: 1, page: 1, perPage, provider: r.paper.source.provider, retrievedAt: r.paper.source.retrievedAt, warnings: r.warnings }; }
+      const query = mode === 'author' ? '' : t;
+      return firstOk(provider, async (p) => {
+        const r = await p.search({ query, filters: f, sort, page, perPage, signal });
+        const ignored = Object.entries(f).filter(([k, v]) => v !== undefined && v !== '' && v !== null && v !== false && p.supports && p.supports[k] === false).map(([k]) => k);
+        return { ...r, ignoredFilters: ignored };
+      }).then((r) => ({ ...r, warnings: [...r.warnings, ...(r.ignoredFilters?.length ? [`${r.provider} does not support these filters, so they were not applied: ${r.ignoredFilters.join(', ')}`] : [])] }));
+    },
+    /** Aggregate counts over all matches (OpenAlex only). */
+    async aggregate({ text, filters = {}, group = 'publication_year', signal } = {}) {
+      const oa = list.find((p) => p.groupBy); if (!oa) throw new ServiceError('Aggregate statistics need OpenAlex.', { code: 'not_configured' });
+      return oa.groupBy({ query: (text || '').trim(), filters, group, signal });
     },
     async lookupDoi(doi, { provider, signal } = {}) {
       if (!isValidDoi(doi)) throw new ServiceError('That does not look like a valid DOI (expected 10.xxxx/...).', { code: 'bad_input' });
@@ -49,6 +62,12 @@ export function createMetadataService({ providers, fetchImpl, mailto } = {}) {
       const id = paper?.externalIds?.openalex || (paper?.source?.provider === 'openalex' ? paper.source.id : null);
       if (!oa || !id) throw new ServiceError('Citing works need an OpenAlex ID. Import this paper from OpenAlex (or look it up by DOI) first.', { code: 'bad_input' });
       return oa.citedBy(id, opts);
+    },
+    /** Works OpenAlex lists as related to this paper (provider-computed similarity; NOT a citation relationship). */
+    async related(paper, opts = {}) {
+      const oa = list.find((p) => p.id === 'openalex'); const ids = paper?.relatedIds || paper?.extra?.relatedIds || [];
+      if (!oa || !ids.length) return { results: [], note: 'No related-works list is available from the provider for this paper.' };
+      return { results: await oa.byIds(ids.slice(0, 20), opts), note: 'Related works are chosen by OpenAlex using content similarity. They are not citations.' };
     },
     async references(paper, opts = {}) {
       const oa = list.find((p) => p.id === 'openalex');

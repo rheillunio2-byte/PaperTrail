@@ -1,8 +1,9 @@
 // Browser-only persistence (default; works with no account). One versioned JSON document in localStorage.
 import { makeDemoPapers, demoCollections } from '../../data/seed.js';
+import { withDefaults } from '../papers.js';
 
 const KEY = 'pt.v3';
-const empty = () => ({ version: 3, papers: [], collections: [], directions: [], activity: [], prefs: { theme: 'system', citationStyle: 'apa' }, seeded: false });
+const empty = () => ({ version: 3, papers: [], collections: [], directions: [], matrices: [], activity: [], prefs: { theme: 'system', citationStyle: 'apa' }, seeded: false });
 
 export function createLocalRepo(storage = globalThis.localStorage) {
   const read = () => { try { const v = JSON.parse(storage.getItem(KEY)); return v && v.version === 3 ? { ...empty(), ...v } : null; } catch { return null; } };
@@ -30,7 +31,9 @@ export function createLocalRepo(storage = globalThis.localStorage) {
 
   return {
     mode: 'local',
-    async load() { const { papers, collections, directions, activity, prefs } = state(); return { papers, collections, directions, activity, prefs }; },
+    async load() { const { papers, collections, directions, activity, prefs, matrices } = state(); return { papers: papers.map(withDefaults), collections, directions, activity, prefs, matrices: matrices || [] }; },
+    async saveMatrix(m) { mutate((db) => { db.matrices = db.matrices || []; const i = db.matrices.findIndex((x) => x.id === m.id); if (i >= 0) db.matrices[i] = m; else db.matrices.push(m); }); return m; },
+    async deleteMatrix(id) { mutate((db) => { db.matrices = (db.matrices || []).filter((m) => m.id !== id); }); },
     async savePaper(p) { mutate((db) => { const i = db.papers.findIndex((x) => x.id === p.id); if (i >= 0) db.papers[i] = p; else db.papers.unshift(p); }); return p; },
     async savePapers(list) { mutate((db) => { list.forEach((p) => { const i = db.papers.findIndex((x) => x.id === p.id); if (i >= 0) db.papers[i] = p; else db.papers.unshift(p); }); }); return list; },
     async deletePapers(ids) { const set = new Set(ids); mutate((db) => { db.papers = db.papers.filter((p) => !set.has(p.id)); db.papers.forEach((p) => { p.cites = (p.cites || []).filter((c) => !set.has(c)); }); }); },

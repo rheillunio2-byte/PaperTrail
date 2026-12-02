@@ -14,7 +14,9 @@ import PaperDetail from './components/PaperDetail.jsx';
 import PaperForm from './components/PaperForm.jsx';
 import ImportReview from './components/ImportReview.jsx';
 import CollectionManager from './components/CollectionManager.jsx';
-import AccountModal from './components/AccountModal.jsx';
+import AccountModal, { ResetPasswordModal } from './components/AccountModal.jsx';
+import { mergeImport } from './lib/libio.js';
+import { readSearches, topSearches } from './lib/searchlog.js';
 import Overview from './views/Overview.jsx';
 import Library from './views/Library.jsx';
 import Shelf from './views/Shelf.jsx';
@@ -22,6 +24,9 @@ import Shelf from './views/Shelf.jsx';
 const Connections = lazy(() => import('./views/Connections.jsx'));
 const Gaps = lazy(() => import('./views/Gaps.jsx'));
 const Discover = lazy(() => import('./views/Discover.jsx'));
+const Matrix = lazy(() => import('./views/Matrix.jsx'));
+const Analytics = lazy(() => import('./views/Analytics.jsx'));
+const Assistant = lazy(() => import('./views/Assistant.jsx'));
 const readRecent = () => { try { return JSON.parse(localStorage.getItem('pt.recent')) || []; } catch { return []; } };
 
 export default function App() {
@@ -40,17 +45,29 @@ export default function App() {
   const dismiss = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
   const notify = useCallback((msg, action, kind) => { const id = ++toastId.current; setToasts((t) => [...t.slice(-2), { id, msg, action, kind }]); setTimeout(() => dismiss(id), kind === 'error' ? 9000 : action ? 6000 : 2800); }, [dismiss]);
   const lib = useLibrary(repo, notify);
-  const { papers, collections, directions, activity, prefs, status } = lib;
+  const { papers, collections, directions, matrices, activity, prefs, status } = lib;
 
   const [filters, setFilters] = useState(defaultFilters);
   const [selectedId, setSelectedId] = useState(null);
   const [dialog, setDialog] = useState(null); // {type:'add'|'edit'|'review'|'confirm'|'collections'|'account', ...}
   const [recent, setRecent] = useState(readRecent);
   const [seed, setSeed] = useState(null);
+  const [shelfFocus, setShelfFocus] = useState(null); const [assistantIds, setAssistantIds] = useState(null); const [searches, setSearches] = useState(() => topSearches(readSearches()));
+  useEffect(() => { setSearches(topSearches(readSearches())); }, [route]);
   const [ready, setReady] = useState(false);
   useEffect(() => { const t = setTimeout(() => setReady(true), reduced ? 0 : 950); return () => clearTimeout(t); }, [reduced]);
 
-  const edges = useMemo(() => buildEdges(papers), [papers]);
+  const edges = useMemo(() => buildEdges(papers, { includeAuthors: true }), [papers]);
+
+  // Email links (password recovery, confirmation) return with tokens in the URL hash, which would otherwise be read as a route.
+  useEffect(() => {
+    if (!auth.configured || !/(access_token|error)=/.test(window.location.hash)) return;
+    auth.handleRedirect(window.location.hash).then((r) => {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#overview`);
+      if (!r) return; if (r.error) return notify(r.error, null, 'error');
+      if (r.type === 'recovery') setDialog({ type: 'reset' }); else notify('Signed in');
+    });
+  }, [auth]); // eslint-disable-line react-hooks/exhaustive-deps
   const selected = papers.find((p) => p.id === selectedId) || null;
   useEffect(() => { if (selectedId && status === 'ready' && !selected) setSelectedId(null); }, [selectedId, selected, status]);
 
@@ -84,16 +101,28 @@ export default function App() {
     const onKey = (e) => { const typing = /input|textarea|select/i.test(document.activeElement?.tagName || ''); if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !dialog)) { e.preventDefault(); focusSearch(); } };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   });
+  const askConfirm = ({ title, body, confirmLabel, run }) => setDialog({ type: 'confirm', title, body, confirmLabel, run });
+  const appendNote = (id, text) => lib.updatePaper(id, (p) => ({ ...p, notes: p.notes?.trim() ? `${p.notes.trim()}\n\n${text}` : text }));
+  const importJson = async (file) => {
+    if (file.size > 20 * 1024 * 1024) return notify('That file is larger than 20 MB, which is above the import limit.', null, 'error');
+    const r = mergeImport(await file.text(), { papers, collections, matrices, directions });
+    if (r.error) return notify(r.error, null, 'error');
+    if (!r.papers.length && !r.collections.length && !r.matrices.length && !r.directions.length) return notify(`Nothing new to import${r.skipped.length ? ` (${r.skipped.length} duplicate${r.skipped.length === 1 ? '' : 's'} skipped)` : ''}.`);
+    if (await lib.importMerged(r)) { notify(`Imported ${r.papers.length} paper${r.papers.length === 1 ? '' : 's'}${r.skipped.length ? `, skipped ${r.skipped.length} duplicate${r.skipped.length === 1 ? '' : 's'}` : ''}`); lib.log(`Imported ${r.papers.length} papers from a backup`); }
+  };
   const discover = (q) => { if (q) setSeed({ q, n: Date.now() }); go('discover'); };
 
   const common = { papers, collections, edges, open };
   const view = {
-    overview: <Overview {...common} recent={recent} activity={activity} status={status} toggleSave={toggleSave} go={go} searchFor={(q) => { setFilters({ ...defaultFilters, query: q }); go('library'); }} openCollection={(id) => { setFilters({ ...defaultFilters, collection: id }); go('library'); }} onDiscover={() => discover()} onRemoveDemo={() => setDialog({ type: 'confirm', title: 'Remove sample papers?', confirmLabel: 'Remove samples', body: 'The illustrative sample papers and their collections will be deleted. Papers you added yourself are not affected.', run: () => lib.removeDemo() })} />,
-    library: <Library {...common} filters={filters} setFilters={setFilters} toggleSave={toggleSave} onAdd={() => setDialog({ type: 'add' })} onDiscover={() => discover()} onManageCollections={() => setDialog({ type: 'collections' })} onBulk={(ids, fn) => lib.bulkUpdate(ids, fn)} onDeleteMany={confirmDelete} notify={notify} />,
-    discover: <Discover service={service} papers={papers} seed={seed} onReview={(meta) => setDialog({ type: 'review', meta })} onOpen={open} />,
+    overview: <Overview {...common} recent={recent} activity={activity} searches={searches} onAddDoi={() => setDialog({ type: 'add', tab: 'doi' })} onExploreTopic={(q) => discover(q)} status={status} toggleSave={toggleSave} go={go} searchFor={(q) => { setFilters({ ...defaultFilters, query: q }); go('library'); }} openCollection={(id) => { setFilters({ ...defaultFilters, collection: id }); go('library'); }} onDiscover={() => discover()} onRemoveDemo={() => setDialog({ type: 'confirm', title: 'Remove sample papers?', confirmLabel: 'Remove samples', body: 'The illustrative sample papers and their collections will be deleted. Papers you added yourself are not affected.', run: () => lib.removeDemo() })} />,
+    library: <Library {...common} matrices={matrices} citationStyle={prefs.citationStyle} onImportJson={importJson} filters={filters} setFilters={setFilters} toggleSave={toggleSave} onAdd={() => setDialog({ type: 'add' })} onDiscover={() => discover()} onManageCollections={() => setDialog({ type: 'collections' })} onBulk={(ids, fn) => lib.bulkUpdate(ids, fn)} onDeleteMany={confirmDelete} notify={notify} />,
+    discover: <Discover service={service} papers={papers} seed={seed} notify={notify} onReview={(meta) => setDialog({ type: 'review', meta })} onOpen={open} />,
     connections: <Connections papers={papers} edges={edges} open={open} go={go} />,
-    gaps: <Gaps papers={papers} edges={edges} directions={directions} saveDirection={lib.saveDirection} deleteDirection={lib.deleteDirection} open={open} onSearchLiterature={discover} />,
-    shelf: <Shelf papers={papers} setStatus={(id, s) => lib.updatePaper(id, (p) => ({ ...p, status: s }))} unsave={(id) => toggleSave(id)} clear={clearShelf} open={open} go={go} />,
+    gaps: <Gaps papers={papers} edges={edges} directions={directions} saveDirection={lib.saveDirection} deleteDirection={lib.deleteDirection} open={open} service={service} onReview={(meta) => setDialog({ type: 'review', meta })} onSearchLiterature={discover} />,
+    shelf: <Shelf papers={papers} toggleSave={toggleSave} open={open} updatePaper={lib.updatePaper} notify={notify} go={go} focusId={shelfFocus} />,
+    matrix: <Matrix papers={papers} matrices={matrices} saveMatrix={lib.saveMatrix} deleteMatrix={lib.deleteMatrix} open={open} notify={notify} go={go} confirm={askConfirm} />,
+    analytics: <Analytics papers={papers} service={service} go={go} />,
+    assistant: <Assistant papers={papers} auth={auth} session={session} onOpen={open} onAppendNote={appendNote} notify={notify} initialIds={assistantIds} />,
   }[route];
 
   return (
@@ -113,14 +142,16 @@ export default function App() {
       <footer className="site-footer"><Logo height={26} /><p>{session ? `Synced to your account (${session.user.email}).` : 'Stored in this browser only; sign in to sync.'} Metadata from OpenAlex and Crossref. Papers marked “Sample” are illustrative, not real publications.</p></footer>
 
       <AnimatePresence>
-        {dialog?.type === 'add' && <PaperForm key="add" papers={papers} service={service} onClose={close} onSave={addManual} onReviewImport={(meta) => setDialog({ type: 'review', meta })} onImportMany={importBib} onOpenExisting={open} />}
+        {dialog?.type === 'add' && <PaperForm key="add" initialTab={dialog.tab} papers={papers} service={service} onClose={close} onSave={addManual} onReviewImport={(meta) => setDialog({ type: 'review', meta })} onImportMany={importBib} onOpenExisting={open} />}
         {dialog?.type === 'edit' && <PaperForm key="edit" papers={papers} paper={dialog.paper} service={service} onClose={close} onSave={saveEdit} onOpenExisting={open} />}
         {dialog?.type === 'review' && <ImportReview key="review" meta={dialog.meta} papers={papers} collections={collections} onClose={close} onConfirm={importMeta} onOpenExisting={open} />}
         {dialog?.type === 'collections' && <CollectionManager key="cols" collections={collections} papers={papers} onSave={lib.saveCollection} onDelete={(c) => setDialog({ type: 'confirm', title: `Delete “${c.name}”?`, body: 'The collection is removed. The papers in it stay in your library.', back: 'collections', run: () => lib.deleteCollection(c.id) })} onClose={close} />}
         {dialog?.type === 'account' && <AccountModal key="acct" auth={auth} session={session} localCount={localCount} onMigrate={migrate} onClose={close} notify={notify} />}
+        {dialog?.type === 'reset' && <ResetPasswordModal key="reset" auth={auth} onClose={close} notify={notify} />}
         {dialog?.type === 'confirm' && <ConfirmDialog key="confirm" title={dialog.title} confirmLabel={dialog.confirmLabel} onConfirm={dialog.run} onClose={() => setDialog(dialog.back ? { type: dialog.back } : null)}>{dialog.body}</ConfirmDialog>}
         {selected && !dialog && <PaperDetail key="detail" paper={selected} papers={papers} edges={edges} collections={collections} prefs={prefs} service={service} notify={notify} onClose={() => setSelectedId(null)} onOpenPaper={open}
-          onUpdate={(fn) => lib.updatePaper(selected.id, fn)} onEdit={() => setDialog({ type: 'edit', paper: selected })} onDelete={() => confirmDelete([selected.id])} onReview={(meta) => setDialog({ type: 'review', meta })} onStyle={(s) => lib.savePrefs({ citationStyle: s })} />}
+          onUpdate={(fn) => lib.updatePaper(selected.id, fn)} onEdit={() => setDialog({ type: 'edit', paper: selected })} onDelete={() => confirmDelete([selected.id])} onReview={(meta) => setDialog({ type: 'review', meta })} onStyle={(s) => lib.savePrefs({ citationStyle: s })}
+          onWorkspace={(p) => { setShelfFocus(p.id); setSelectedId(null); go('shelf'); }} onAssistant={(p) => { setAssistantIds([p.id]); setSelectedId(null); go('assistant'); }} />}
       </AnimatePresence>
       <Toasts toasts={toasts} dismiss={dismiss} />
     </MotionConfig>

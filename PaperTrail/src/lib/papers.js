@@ -1,12 +1,12 @@
 // Paper data model: creation, validation, duplicate detection, filtering and sorting. Pure functions only.
 import { normalizeDoi, isValidDoi } from './doi.js';
 
-export const STATUSES = [['none', 'Not set'], ['to-read', 'To read'], ['reading', 'Reading'], ['completed', 'Completed']];
+export const STATUSES = [['none', 'Not set'], ['to-read', 'To read'], ['reading', 'Currently reading'], ['completed', 'Completed'], ['important', 'Important'], ['archived', 'Archived']];
 export const STATUS_IDS = STATUSES.map(([id]) => id);
 export const COLORS = ['sage', 'clay', 'blue', 'gold', 'lavender'];
 export const ORIGINS = { demo: 'Sample record', manual: 'Entered by you', openalex: 'OpenAlex', crossref: 'Crossref' };
 
-const LIMITS = { title: 500, person: 200, authors: 100, journal: 300, abstract: 8000, keyword: 80, keywords: 30, tag: 40, tags: 30, notes: 20000, topic: 120 };
+const LIMITS = { title: 500, person: 200, authors: 100, journal: 300, abstract: 8000, keyword: 80, keywords: 30, tag: 40, tags: 30, notes: 20000, topic: 120, biblio: 40 };
 // eslint-disable-next-line no-control-regex
 const strip = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[ \t]+/g, ' ').trim();
 export const splitList = (v) => (Array.isArray(v) ? v : String(v ?? '').split(/[,;\n]/)).map(strip).filter(Boolean);
@@ -36,17 +36,18 @@ export function validatePaperInput(f, { now = new Date() } = {}) {
   if (strip(f.url) && !url) errors.url = 'Links must start with http:// or https://.';
   return {
     ok: Object.keys(errors).length === 0, errors,
-    value: { title, authors, year: yearRaw, journal: strip(f.journal).slice(0, LIMITS.journal), publisher: strip(f.publisher).slice(0, LIMITS.journal), doi: doiRaw ? normalizeDoi(doiRaw) : '', topic: strip(f.topic).slice(0, LIMITS.topic), keywords, tags, url, abstract: strip(f.abstract).slice(0, LIMITS.abstract), notes: String(f.notes ?? '').slice(0, LIMITS.notes) },
+    value: { title, authors, year: yearRaw, volume: strip(f.volume).slice(0, LIMITS.biblio), issue: strip(f.issue).slice(0, LIMITS.biblio), pages: strip(f.pages).slice(0, LIMITS.biblio), journal: strip(f.journal).slice(0, LIMITS.journal), publisher: strip(f.publisher).slice(0, LIMITS.journal), doi: doiRaw ? normalizeDoi(doiRaw) : '', topic: strip(f.topic).slice(0, LIMITS.topic), keywords, tags, url, abstract: strip(f.abstract).slice(0, LIMITS.abstract), notes: String(f.notes ?? '').slice(0, LIMITS.notes) },
   };
 }
 
-const base = () => ({ notes: '', tags: [], status: 'none', saved: false, collectionIds: [], cites: [], addedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+export const emptyWorkspace = () => ({ progress: 0, extraction: {}, entries: [] });
+const base = () => ({ notes: '', tags: [], status: 'none', saved: false, collectionIds: [], cites: [], workspace: emptyWorkspace(), volume: '', issue: '', pages: '', openAccess: null, type: '', field: '', authorDetails: [], language: '', relatedIds: [], addedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
 
 export function createManualPaper(value, { id = newId() } = {}) {
   const topic = value.topic || 'Uncategorised';
   return {
     ...base(), id, origin: 'manual', demo: false, title: value.title, authors: value.authors, year: value.year, journal: value.journal, publisher: value.publisher || '', doi: value.doi || '', abstract: value.abstract || '',
-    keywords: value.keywords.length ? value.keywords : [topic], topic, color: colorForTopic(topic), url: value.url || '', citations: 0, citationInfo: null,
+    keywords: value.keywords.length ? value.keywords : [topic], topic, color: colorForTopic(topic), url: value.url || '', volume: value.volume || '', issue: value.issue || '', pages: value.pages || '', citations: 0, citationInfo: null,
     references: { dois: [], openalexIds: [], source: null }, externalIds: { openalex: null }, source: null, notes: value.notes || '', tags: value.tags || [], cites: value.cites || [],
   };
 }
@@ -60,13 +61,14 @@ export function createPaperFromMetadata(meta, { id = newId() } = {}) {
     citations: meta.citations?.count ?? 0, citationInfo: meta.citations ? { source: meta.citations.source, retrievedAt: meta.citations.retrievedAt } : null,
     references: meta.references || { dois: [], openalexIds: [], source: null },
     externalIds: { openalex: meta.source.provider === 'openalex' ? meta.source.id : null }, source: { ...meta.source },
+    volume: meta.biblio?.volume || '', issue: meta.biblio?.issue || '', pages: meta.biblio?.pages || '', openAccess: meta.openAccess || null, type: meta.type || '', field: meta.field || '', authorDetails: meta.authorDetails || [], language: meta.language || '', relatedIds: meta.relatedIds || [],
   };
 }
 
 /** Apply validated edits. Provider-sourced fields keep their `source`; the edit is recorded in `editedFields`. */
 export function applyEdit(paper, value) {
   const editedFields = new Set(paper.editedFields || []);
-  if (paper.origin === 'openalex' || paper.origin === 'crossref') for (const k of ['title', 'authors', 'year', 'journal', 'publisher', 'doi', 'abstract', 'keywords', 'topic']) if (JSON.stringify(paper[k]) !== JSON.stringify(value[k])) editedFields.add(k);
+  if (paper.origin === 'openalex' || paper.origin === 'crossref') for (const k of ['title', 'authors', 'year', 'journal', 'publisher', 'doi', 'abstract', 'keywords', 'topic', 'volume', 'issue', 'pages']) if (JSON.stringify(paper[k]) !== JSON.stringify(value[k])) editedFields.add(k);
   const topic = value.topic || paper.topic || 'Uncategorised';
   return { ...paper, ...value, topic, color: value.topic && value.topic !== paper.topic ? colorForTopic(topic) : paper.color, keywords: value.keywords.length ? value.keywords : [topic], editedFields: [...editedFields], updatedAt: new Date().toISOString() };
 }
@@ -105,7 +107,7 @@ export const SORTS = {
   title: ['Title, A to Z', (a, b) => a.title.localeCompare(b.title)],
 };
 
-export const defaultFilters = { query: '', sort: 'added', year: 'all', topic: 'all', keyword: 'all', tag: 'all', status: 'all', collection: null, savedOnly: false, origin: 'all' };
+export const defaultFilters = { query: '', sort: 'added', year: 'all', topic: 'all', keyword: 'all', tag: 'all', status: 'all', collection: null, savedOnly: false, origin: 'all', showArchived: false };
 
 export function filterPapers(papers, f = defaultFilters) {
   const flt = { ...defaultFilters, ...f };
@@ -116,9 +118,17 @@ export function filterPapers(papers, f = defaultFilters) {
     && (flt.topic === 'all' || p.topic === flt.topic)
     && (flt.keyword === 'all' || (p.keywords || []).includes(flt.keyword))
     && (flt.tag === 'all' || (p.tags || []).includes(flt.tag))
-    && (flt.status === 'all' || p.status === flt.status)
+    && (flt.status === 'all' ? (flt.showArchived || p.status !== 'archived') : p.status === flt.status)
     && (!flt.collection || (p.collectionIds || []).includes(flt.collection))
     && (!flt.savedOnly || p.saved)
     && (flt.origin === 'all' || p.origin === flt.origin));
   return [...out].sort((SORTS[flt.sort] || SORTS.added)[1]);
+}
+
+/** Fill defaults on records created by older versions so every consumer can rely on the current shape. */
+export function withDefaults(p) {
+  const b = base();
+  const ws = p.workspace && typeof p.workspace === 'object' ? p.workspace : {};
+  return { ...b, ...p, workspace: { progress: Number.isFinite(ws.progress) ? ws.progress : 0, extraction: ws.extraction && typeof ws.extraction === 'object' ? ws.extraction : {}, entries: Array.isArray(ws.entries) ? ws.entries : [] },
+    status: STATUS_IDS.includes(p.status) ? p.status : 'none', authors: Array.isArray(p.authors) ? p.authors : [], keywords: Array.isArray(p.keywords) ? p.keywords : [], tags: Array.isArray(p.tags) ? p.tags : [], collectionIds: Array.isArray(p.collectionIds) ? p.collectionIds : [], cites: Array.isArray(p.cites) ? p.cites : [] };
 }

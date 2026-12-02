@@ -1,0 +1,77 @@
+{
+"lgu":{"id":"cdo","name":"Cagayan de Oro City","province":"Misamis Oriental","region":"Region X (Northern Mindanao)","officialSite":"https://www.cagayandeoro.gov.ph/"},
+"offices":[
+{"name":"Business Permits and Licensing Division (BPLD)","role":"City Hall office that issues business permits (new and renewal) and operates from the Business One-Stop Shop (B.O.S.S.) at Capistrano-Hayes Streets, per the city's BPLD page.","url":"https://cagayandeoro.gov.ph/index.php/news/the-city-hall/the-departments-and-offices/93-business-permits-and-licensing-division.html"},
+{"name":"City Finance Department / Office of the City Treasurer","role":"Handles tax and fee billing, payment and collection for business permits; the city's online payment portal is hosted under the City Treasurer.","url":"https://citytreasurer.cagayandeoro.gov.ph/"},
+{"name":"Revenue Examination Division (at the B.O.S.S.)","role":"Computes tax billing when online billing is not available (for example, businesses newly registered the previous year), per the city's FAQ.","url":null},
+{"name":"Business One-Stop Shop (B.O.S.S.), City Hall Compound","role":"Walk-in location for registration and renewal (renewal kiosk).","url":null}
+],
+"portals":[
+{"title":"Business Permit Online Application (BPLO online / eBOSS)","url":"https://services.cagayandeoro.gov.ph/bponline","purpose":"Online new and renewal business permit application. Linked from the city's BPLD page and cited in the city's FAQ. Could not be opened directly in this research session (blocked by the site's robots.txt handling).","status":"unreachable"},
+{"title":"City Treasurer portal (Business Permit renewal, billing and online payment)","url":"https://citytreasurer.cagayandeoro.gov.ph/","purpose":"Listed on the city's Online Services page for business permit renewal, tax and fee computation, billing and payment. Not opened directly.","status":"unverified"},
+{"title":"City Finance Department site","url":"https://cityfinance.cagayandeoro.gov.ph/","purpose":"Finance department site; the BPLD page lists 'Retiring a Business Permit' under it. Could not be opened in this session.","status":"unreachable"},
+{"title":"Online Services (City Government)","url":"https://cagayandeoro.gov.ph/index.php/online-services.html","purpose":"Directory of city online services including business permit and building permit portals.","status":"ok"},
+{"title":"Citizen's Charter page","url":"https://cagayandeoro.gov.ph/index.php/transparency-report/citizen-s-charter.html","purpose":"Hosts the City's Citizen's Charter 2026 (dated 31 March 2026). The PDF text was not readable here, so its business permit contents are unverified.","status":"ok"},
+{"title":"SmallBizCDO","url":"https://smallbizcdo.com/","purpose":"Small business information site linked from the city homepage and Online Services (SBIR). Not opened.","status":"unverified"},
+{"title":"Business Permits and Licensing Division page (old CMISID link)","url":"https://cmisid.cagayandeoro.gov.ph/index.php/news/the-city-hall/the-departments-and-offices/93-business-permits-and-licensing-division.html","purpose":"Older address of the BPLD page; the same page was read at the cagayandeoro.gov.ph address.","status":"unreachable"}
+],
+"newApplication":{
+"summary":"New business permits in Cagayan de Oro are applied for at the Business One-Stop Shop in City Hall or through the city's online business permit portal. The exact documentary checklist is in the City's Citizen's Charter and was not verified here.",
+"steps":[
+{"title":"Prepare your national registrations and local pre-requisites","detail":"Have your DTI, SEC or CDA registration and the clearances the city asks for ready. The exact list must be confirmed with the BPLD or the Citizen's Charter."},
+{"title":"Apply online or at the B.O.S.S.","detail":"File through the city's online portal (services.cagayandeoro.gov.ph/bponline) or walk in at the Business One-Stop Shop, City Hall Compound."},
+{"title":"Assessment and billing","detail":"The city computes the local taxes and fees due and issues a bill. Details of the assessment process are not verified."},
+{"title":"Pay and claim the permit","detail":"Pay through accepted channels (the city lists card and cheque payments and, per news reports, e-wallets and bank transfers), then receive the permit."}
+],
+"documents":[],
+"notes":[
+"The city's BPLD page lists 'Issuance of Business Permit (New Application)' and 'Online Business Permit Application (New)' as services but does not publish the requirements on that page.",
+"ARTA reported (2024, per news) that the city has no extra fees or requirements beyond its Citizen's Charter and that its eBOSS is automated.",
+"Local rules here apply to Cagayan de Oro City only and are not national requirements."
+]},
+"renewal":{
+"summary":"Renewal can be done online or at the B.O.S.S. renewal kiosk (bring your most recent permit). Businesses newly registered the previous year may not find online billing and must submit documents to the Revenue Examination Division so billing can be computed.",
+"schedule":null,
+"steps":[
+{"title":"Renew online or at the kiosk","detail":"Use the online portal or go to the B.O.S.S. renewal kiosk at the City Hall Compound with your latest permit."},
+{"title":"Get your billing","detail":"If the portal shows 'BILLING NOT FOUND' (typical for businesses newly registered last year), submit the documents listed below to the Revenue Examination Division, or message the City Finance Department's Facebook page."},
+{"title":"Pay the bill","detail":"Pay online through the City Treasurer portal or at the B.O.S.S. using the payment methods the city accepts."}
+],
+"documents":[
+"For businesses newly registered the previous year, one of: most recent permit plus audited financial statements; most recent permit plus notarized sworn declaration of gross sales for the previous year; or most recent permit plus income tax return (per the city's FAQ, last modified February 2023)."
+]},
+"barangayClearance":{
+"summary":"Barangay business clearance is a standard local requirement in the Philippines issued by the barangay where the business is located. Its specific place in the Cagayan de Oro workflow was not verified from an official page.",
+"notes":["Contact your barangay hall for its requirements and fees.","Whether the city requires it before or during the application was not verified."]},
+"regulatoryClearances":[
+{"name":"Safety Seal (CDO Safety Seal / CADAC site)","office":"City Government of Cagayan de Oro","note":"The BPLD page lists a Safety Seal contact number and the Online Services page links to a Safety Seal site. Whether it is required for business permits is not verified."},
+{"name":"Building permit / certificate of occupancy","office":"City Government (Building Permit system and forms pages)","note":"The city site has Building Permit and Certificate of Occupancy pages and an online building permit system. Linkage to business permits was not verified."},
+{"name":"City Health Office certificates","office":"City Health Office (cho.cagayandeoro.gov.ph)","note":"The Online Services page lists a City Health Office portal for medical certificates and health cards. Business-specific sanitary requirements were not verified."}
+],
+"retirement":{
+"summary":"The city's BPLD page lists 'Retiring a Business Permit' under the City Finance Office section but gives no steps.",
+"steps":[],
+"documents":[]},
+"onlineAvailability":"Online new and renewal applications are listed as services on the city's BPLD page, and the portal is cited by the city's FAQ and by news reports (services.cagayandeoro.gov.ph/bponline). The portal itself could not be opened in this research session, so its live status and workflow are unverified. Per news reports, e-payments include GCash, PayMaya, other e-wallets and bank transfers; the city FAQ mentions VISA cards and cheques.",
+"fees":null,
+"processingTime":null,
+"sources":[
+{"title":"Business Permits and Licensing Division","url":"https://cagayandeoro.gov.ph/index.php/news/the-city-hall/the-departments-and-offices/93-business-permits-and-licensing-division.html","agency":"City Government of Cagayan de Oro","verified":"2026-11-30","status":"ok"},
+{"title":"Business Permit Registration and Renewals FAQs","url":"https://tipc.cagayandeoro.gov.ph/index.php/item/530-business-permit-registration-and-renewals-faqs.html","agency":"City Government of Cagayan de Oro (TIPC site)","verified":"2026-11-30","status":"ok"},
+{"title":"Online Services","url":"https://cagayandeoro.gov.ph/index.php/online-services.html","agency":"City Government of Cagayan de Oro","verified":"2026-11-30","status":"ok"},
+{"title":"Citizen's Charter","url":"https://cagayandeoro.gov.ph/index.php/transparency-report/citizen-s-charter.html","agency":"City Government of Cagayan de Oro","verified":"2026-11-30","status":"ok"},
+{"title":"Business Permit Online Application","url":"https://services.cagayandeoro.gov.ph/bponline","agency":"City Government of Cagayan de Oro","verified":"2026-11-30","status":"unreachable"},
+{"title":"City Finance Department","url":"https://cityfinance.cagayandeoro.gov.ph/","agency":"City Government of Cagayan de Oro","verified":"2026-11-30","status":"unreachable"}
+],
+"verification":"partial",
+"lastVerified":"2026-11-30",
+"gaps":[
+"Exact documentary requirements for new applications and renewals (the Citizen's Charter 2026 PDF could not be read).",
+"Fees, tax computation and processing times (not stated on any page read).",
+"Official annual renewal window: the FAQ mentions a 2023 deadline (extended to Feb 28, 2023) and news reports mention a January 20 deadline for 2024, but no current official schedule was verified.",
+"Retirement steps and documents.",
+"Barangay clearance, zoning/locational clearance, sanitary and fire safety sequence within the city workflow.",
+"The online portal (services.cagayandeoro.gov.ph/bponline), cityfinance.cagayandeoro.gov.ph and the old cmisid.cagayandeoro.gov.ph URL could not be opened directly; the main BPLD page was read at the cagayandeoro.gov.ph address."
+],
+"confirmNote":"Confirm current requirements with the Cagayan de Oro City Business Permits and Licensing Division (BPLD)."
+}

@@ -1,0 +1,80 @@
+{
+  "rows": [
+    {
+      "structure": "Sole proprietorship",
+      "registersWith": "DTI (business name) via BNRS",
+      "liability": "Owner and business are legally the same person, so the owner is personally liable for business debts.",
+      "bestFor": "Individuals starting a small, simple business.",
+      "sources": [
+        {
+          "title": "DTI BNRS FAQ",
+          "url": "https://bnrs.dti.gov.ph/faq",
+          "agency": "DTI",
+          "verified": "2026-11-30",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "structure": "Partnership",
+      "registersWith": "SEC (eSPARC)",
+      "liability": "Not verified from official sources read; depends on partnership type, ask the SEC.",
+      "bestFor": "Two or more people running a business together.",
+      "sources": [
+        {
+          "title": "eSPARC application guide",
+          "url": "https://learn-esparc.sec.gov.ph/application",
+          "agency": "SEC",
+          "verified": "2026-11-30",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "structure": "Corporation",
+      "registersWith": "SEC (eSPARC)",
+      "liability": "Generally a separate legal entity from its owners; limits are set by law.",
+      "bestFor": "Businesses with multiple shareholders or needing a separate legal entity.",
+      "sources": [
+        {
+          "title": "SEC",
+          "url": "https://www.sec.gov.ph/",
+          "agency": "SEC",
+          "verified": "2026-11-30",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "structure": "One Person Corporation",
+      "registersWith": "SEC (eSPARC)",
+      "liability": "A single-owner corporation that is generally a separate entity; limits are set by law.",
+      "bestFor": "A single individual wanting a corporate form.",
+      "sources": [
+        {
+          "title": "SEC",
+          "url": "https://www.sec.gov.ph/",
+          "agency": "SEC",
+          "verified": "2026-11-30",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "structure": "Cooperative",
+      "registersWith": "CDA",
+      "liability": "Registered with legal personality under the Cooperative Code; member liability is set by law and the by-laws.",
+      "bestFor": "Groups serving member needs with one-member, one-vote.",
+      "sources": [
+        {
+          "title": "CDA brochure",
+          "url": "https://cda.gov.ph/wp-content/uploads/2021/01/Brochure-Basic-information-on-cooperatives-2023.pdf",
+          "agency": "CDA",
+          "verified": "2026-11-30",
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "note": "General guide only. Liability statements are general and not legal advice; check with the agency or a lawyer."
+}

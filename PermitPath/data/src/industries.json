@@ -1,0 +1,303 @@
+[
+  {
+    "id": "food",
+    "name": "Food and beverage",
+    "description": "Businesses that prepare, process, package or sell food and drinks.",
+    "examples": [
+      "Restaurants and carinderias",
+      "Bakeries",
+      "Food manufacturers",
+      "Online food sellers"
+    ],
+    "likelyPermitIds": [
+      "sanitary-permit",
+      "health-certificate",
+      "food-safety-sanitation",
+      "fda-lto",
+      "fda-product-registration",
+      "bfp-fsic",
+      "wastewater-discharge-permit",
+      "dot-accreditation"
+    ],
+    "triggers": [
+      "Packaging or manufacturing food for sale may bring FDA rules.",
+      "Dining and kitchens usually need sanitary and health certificates.",
+      "Wastewater or tourism features may add permits."
+    ]
+  },
+  {
+    "id": "retail",
+    "name": "Retail and trade",
+    "description": "Shops that sell goods to customers.",
+    "examples": [
+      "Sari-sari stores",
+      "Groceries",
+      "Clothing stores"
+    ],
+    "likelyPermitIds": [
+      "dti-bnr",
+      "barangay-clearance",
+      "mayors-permit",
+      "bir-registration",
+      "bir-invoicing",
+      "signage-permit",
+      "bfp-fsic",
+      "retail-online-note",
+      "fda-lto"
+    ],
+    "triggers": [
+      "Selling FDA-regulated products may bring FDA rules.",
+      "Larger premises can bring building and fire requirements."
+    ]
+  },
+  {
+    "id": "manufacturing",
+    "name": "Manufacturing and production",
+    "description": "Businesses that make goods.",
+    "examples": [
+      "Garments",
+      "Furniture",
+      "Processed goods"
+    ],
+    "likelyPermitIds": [
+      "zoning-clearance",
+      "building-permit",
+      "occupancy-permit",
+      "bfp-fsic",
+      "ecc",
+      "cnc",
+      "wastewater-discharge-permit",
+      "poa-permit",
+      "hazwaste-generator",
+      "pco-accreditation",
+      "fda-lto",
+      "osh-compliance"
+    ],
+    "triggers": [
+      "Pollution or hazardous waste can bring DENR permits.",
+      "Making food, drugs or cosmetics brings FDA rules."
+    ]
+  },
+  {
+    "id": "healthcare",
+    "name": "Healthcare",
+    "description": "Clinics, labs, pharmacies and related health services.",
+    "examples": [
+      "Clinics",
+      "Laboratories",
+      "Pharmacies",
+      "Dental clinics"
+    ],
+    "likelyPermitIds": [
+      "doh-health-facility-license",
+      "fda-lto",
+      "sanitary-permit",
+      "hazwaste-generator",
+      "bfp-fsic",
+      "osh-compliance",
+      "ic-authorization"
+    ],
+    "triggers": [
+      "Clinical services may require facility licensing.",
+      "Medical waste can bring hazardous waste rules.",
+      "Health plans fall under the Insurance Commission."
+    ]
+  },
+  {
+    "id": "tourism",
+    "name": "Tourism and hospitality",
+    "description": "Accommodations, travel services and tourism enterprises.",
+    "examples": [
+      "Hotels and resorts",
+      "Travel agencies",
+      "Tour operators"
+    ],
+    "likelyPermitIds": [
+      "dot-accreditation",
+      "sanitary-permit",
+      "bfp-fsic",
+      "occupancy-permit",
+      "building-permit",
+      "health-certificate",
+      "lto-registration",
+      "ltfrb-franchise"
+    ],
+    "triggers": [
+      "DOT lists some enterprises as requiring accreditation.",
+      "Tourist transport can bring transport permits."
+    ]
+  },
+  {
+    "id": "transport",
+    "name": "Transport and logistics",
+    "description": "Businesses that carry people or goods.",
+    "examples": [
+      "Taxi and UV Express",
+      "TNVS",
+      "Trucking"
+    ],
+    "likelyPermitIds": [
+      "ltfrb-franchise",
+      "lto-registration",
+      "mayors-permit",
+      "bir-registration",
+      "osh-compliance"
+    ],
+    "triggers": [
+      "Carrying passengers for hire can require a franchise.",
+      "Operating vehicles requires LTO registration."
+    ]
+  },
+  {
+    "id": "education",
+    "name": "Education and training",
+    "description": "Schools, colleges and training centers.",
+    "examples": [
+      "Private schools",
+      "Colleges",
+      "TESDA training centers"
+    ],
+    "likelyPermitIds": [
+      "education-approvals",
+      "building-permit",
+      "occupancy-permit",
+      "bfp-fsic",
+      "sanitary-permit",
+      "mayors-permit"
+    ],
+    "triggers": [
+      "Formal education programs need approval from the agency for that level."
+    ]
+  },
+  {
+    "id": "finance",
+    "name": "Financial services",
+    "description": "Lending, financing, payments, insurance and similar.",
+    "examples": [
+      "Lending companies",
+      "Remittance",
+      "Insurance agencies",
+      "Pawnshops"
+    ],
+    "likelyPermitIds": [
+      "sec-registration",
+      "sec-secondary-licenses",
+      "bsp-authorization",
+      "ic-authorization",
+      "cda-registration",
+      "mayors-permit",
+      "bir-registration"
+    ],
+    "triggers": [
+      "Lending to the public, taking deposits, e-money, or selling insurance needs regulator approval."
+    ]
+  },
+  {
+    "id": "telecom",
+    "name": "Telecommunications and ICT",
+    "description": "Telecom, radio and communications services.",
+    "examples": [
+      "Telecom operators",
+      "Internet service providers",
+      "Radio equipment dealers"
+    ],
+    "likelyPermitIds": [
+      "ntc-licenses",
+      "sec-registration",
+      "mayors-permit",
+      "bir-registration"
+    ],
+    "triggers": [
+      "Operating telecom services or selling radio equipment can need NTC authorization."
+    ]
+  },
+  {
+    "id": "construction",
+    "name": "Construction and real estate",
+    "description": "Contractors and builders.",
+    "examples": [
+      "Contractors",
+      "Builders"
+    ],
+    "likelyPermitIds": [
+      "mayors-permit",
+      "bir-registration",
+      "osh-compliance",
+      "sss-employer",
+      "philhealth-employer",
+      "pagibig-employer",
+      "ecc"
+    ],
+    "triggers": [
+      "Projects can trigger environmental and safety rules."
+    ]
+  },
+  {
+    "id": "services",
+    "name": "General services",
+    "description": "Ordinary service providers such as salons, repair shops and consultants.",
+    "examples": [
+      "Salons",
+      "Repair shops",
+      "Consultancies"
+    ],
+    "likelyPermitIds": [
+      "dti-bnr",
+      "barangay-clearance",
+      "mayors-permit",
+      "bir-registration",
+      "sanitary-permit",
+      "retail-online-note"
+    ],
+    "triggers": [
+      "Services involving health, water, or chemicals can bring extra permits."
+    ]
+  },
+  {
+    "id": "online",
+    "name": "Online and e-commerce",
+    "description": "Businesses selling or serving customers through the internet.",
+    "examples": [
+      "Online sellers",
+      "Social media shops",
+      "Digital services"
+    ],
+    "likelyPermitIds": [
+      "dti-bnr",
+      "sec-registration",
+      "mayors-permit",
+      "bir-registration",
+      "bir-invoicing",
+      "retail-online-note",
+      "fda-product-registration",
+      "bsp-authorization"
+    ],
+    "triggers": [
+      "Selling regulated goods online needs the same permits as in a store.",
+      "Payment or financial services can bring BSP or SEC rules."
+    ]
+  },
+  {
+    "id": "agri",
+    "name": "Agriculture and fisheries",
+    "description": "Farming, fishing and agri-processing.",
+    "examples": [
+      "Farms",
+      "Fisheries",
+      "Agri-processors"
+    ],
+    "likelyPermitIds": [
+      "mayors-permit",
+      "bir-registration",
+      "cda-registration",
+      "sanitary-permit",
+      "fda-lto",
+      "ecc",
+      "wastewater-discharge-permit"
+    ],
+    "triggers": [
+      "Processing for sale can bring FDA rules.",
+      "Larger operations can bring environmental rules."
+    ]
+  }
+]

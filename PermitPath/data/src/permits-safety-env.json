@@ -1,0 +1,1105 @@
+[
+  {
+    "abbr": "FSIC",
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": "Per the posted BFP charter, the inspection fee is 15% of the fees charged by the LGU or PEZA, with a minimum of PHP 500. Other fees may apply to storage, hot work and similar activities.",
+    "inspection": "The Fire Code provides for fire safety inspection at least once a year and upon renewal of business permits.",
+    "fees": "Per the BFP charter posted by Quezon City (2022): 15% of LGU/PEZA fees, minimum PHP 500. Rates may change; check with your fire station.",
+    "processing": null,
+    "validity": null,
+    "renewal": "Fire inspection is tied to occupancy and to business permit renewal; the FSIC is generally obtained again with each business permit renewal. Confirm the validity period with your fire station.",
+    "officialUrl": "https://fsis.e-bfp.com/",
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "annual",
+      "months": null,
+      "note": "Generally obtained again with each annual business permit renewal; confirm with BFP."
+    },
+    "id": "bfp-fsic",
+    "name": "Fire Safety Inspection Certificate",
+    "agencyId": "bfp",
+    "agencyName": "Bureau of Fire Protection (city/municipal fire station)",
+    "category": "safety",
+    "label": "generally",
+    "industries": [
+      "all"
+    ],
+    "summary": "A BFP certificate showing your building or business passed a fire safety inspection. LGUs generally require it before issuing or renewing a business permit.",
+    "overview": "Under the Fire Code (RA 9514), the BFP inspects buildings and establishments for fire safety. The FSIC is issued after inspection and is needed for an occupancy permit, a new business permit or a business permit renewal.",
+    "purpose": "To make sure the premises have the required fire protection equipment and safety measures before you operate.",
+    "whoNeeds": "Establishments applying for an occupancy permit or a new or renewed business permit. Requirements can differ by building type and size.",
+    "whenToApply": "Usually during the business permit application or renewal, together with other clearances; new buildings need the FSEC first.",
+    "documents": [
+      "BFP FSIC application form (or the unified application form if filed through the LGU's one-stop shop)",
+      "Business permit assessment or tax bill from the business permit office (for business permit purposes)",
+      "Certificate of Occupancy and related building documents, if applicable",
+      "Fire safety reports (e.g. maintenance report) if the building has standpipe, sprinkler or fire alarm systems",
+      "Hot work clearance, if applicable",
+      "Three sets of documents if filed at a fire station (per posted charter)"
+    ],
+    "whereToApply": "City or municipal fire station, or the LGU one-stop shop for business permits; BFP also operates an online system (FSIS).",
+    "steps": [
+      {
+        "title": "Submit application",
+        "detail": "File the application and documents at the fire station or the LGU one-stop shop."
+      },
+      {
+        "title": "Assessment and payment",
+        "detail": "The BFP assessor computes fees and issues an order of payment; pay and keep the official receipt."
+      },
+      {
+        "title": "Inspection",
+        "detail": "A fire inspector checks the premises for fire protection equipment, exits and other safety measures, sometimes jointly with the LGU."
+      },
+      {
+        "title": "Fix deficiencies",
+        "detail": "If a notice of deficiencies is issued, correct them and request re-inspection."
+      },
+      {
+        "title": "Claim certificate",
+        "detail": "Present the claim stub on the release date to receive the FSIC."
+      }
+    ],
+    "commonMistakes": [
+      "Applying for the FSIC before the business permit assessment is ready",
+      "Missing or expired fire extinguishers, exit signs or emergency lights",
+      "Not fixing deficiencies listed in the notice before re-inspection",
+      "Assuming one fire station's requirements apply everywhere without checking locally"
+    ],
+    "laws": [
+      {
+        "title": "RA 9514 Revised Fire Code of the Philippines of 2008",
+        "url": "https://lawphil.net/statutes/repacts/ra2008/ra_9514_2008.html"
+      },
+      {
+        "title": "Revised IRR of RA 9514",
+        "url": null
+      }
+    ],
+    "sources": [
+      {
+        "title": "BFP Citizen's Charter on FSEC and FSIC (posted by Quezon City, 2022)",
+        "url": "https://quezoncity.gov.ph/wp-content/uploads/2020/09/BFD-CITIZENS-CHARTER-2022.pdf",
+        "agency": "BFP / Quezon City",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "RA 9514 Revised Fire Code of the Philippines of 2008",
+        "url": "https://lawphil.net/statutes/repacts/ra2008/ra_9514_2008.html",
+        "agency": "Congress of the Philippines (Lawphil)",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "Bureau of Fire Protection",
+        "url": "https://bfp.gov.ph/",
+        "agency": "BFP",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      },
+      {
+        "title": "BFP Fire Safety Inspection System",
+        "url": "https://fsis.e-bfp.com/",
+        "agency": "BFP",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      }
+    ],
+    "confirmNote": "Confirm current requirements with the Bureau of Fire Protection or your local fire station.",
+    "related": [
+      "bfp-fsec",
+      "mayors-permit"
+    ]
+  },
+  {
+    "abbr": "FSEC",
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": "Per the posted BFP charter: application fee PHP 200 plus a Fire Code Compliance fee of 0.1% of the verified estimated building value, capped at PHP 50,000.",
+    "inspection": null,
+    "fees": "Per BFP charter posted by Quezon City (2022): PHP 200 application fee plus 0.1% of estimated building value (max PHP 50,000). May change; confirm locally.",
+    "processing": null,
+    "validity": null,
+    "renewal": null,
+    "officialUrl": null,
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "varies"
+    },
+    "id": "bfp-fsec",
+    "name": "Fire Safety Evaluation Clearance",
+    "agencyId": "bfp",
+    "agencyName": "Bureau of Fire Protection",
+    "category": "safety",
+    "label": "conditional",
+    "industries": [
+      "construction"
+    ],
+    "summary": "A BFP clearance that your building plans meet fire safety requirements, needed in the building permit process for new construction or major renovation.",
+    "overview": "The BFP evaluates architectural, electrical, mechanical, plumbing and fire protection plans for compliance with the Fire Code. The FSEC is part of the building permit process, before construction starts.",
+    "purpose": "To confirm fire safety is built into the design before construction.",
+    "whoNeeds": "Owners or contractors building, renovating or changing the use of a building or facility that needs a building permit. Not needed just to open a business in an existing building with an FSIC and occupancy permit.",
+    "whenToApply": "During building permit processing, before construction. The FSIC follows later for occupancy and business permits.",
+    "documents": [
+      "BFP FSEC application form",
+      "Architectural, civil, electrical, mechanical, plumbing, sanitary, electronics and fire protection plans signed and sealed by the licensed professionals",
+      "Signed and sealed estimate of building cost",
+      "Copies of PRC licenses of the professionals",
+      "Endorsement from the Office of the Building Official (as listed in posted charter)"
+    ],
+    "whereToApply": "City or municipal fire station / fire marshal, or the LGU building official's one-stop process.",
+    "steps": [
+      {
+        "title": "Prepare plans",
+        "detail": "Have licensed architects and engineers prepare signed and sealed plans including fire protection."
+      },
+      {
+        "title": "Submit",
+        "detail": "File the application and plans with the fire marshal or through the building permit process."
+      },
+      {
+        "title": "Assessment and payment",
+        "detail": "Pay the assessed fees and keep the receipt."
+      },
+      {
+        "title": "Evaluation",
+        "detail": "The BFP evaluator checks plans against the Fire Code."
+      },
+      {
+        "title": "Release",
+        "detail": "Receive the FSEC, or a notice of deficiencies to fix and resubmit."
+      }
+    ],
+    "commonMistakes": [
+      "Plans not signed and sealed by the proper professionals",
+      "Underdeclaring building cost",
+      "Starting construction before the clearance",
+      "Skipping fire protection design details"
+    ],
+    "laws": [
+      {
+        "title": "RA 9514 Revised Fire Code of the Philippines of 2008",
+        "url": "https://lawphil.net/statutes/repacts/ra2008/ra_9514_2008.html"
+      },
+      {
+        "title": "Revised IRR of RA 9514",
+        "url": null
+      }
+    ],
+    "sources": [
+      {
+        "title": "BFP Citizen's Charter on FSEC and FSIC (posted by Quezon City, 2022)",
+        "url": "https://quezoncity.gov.ph/wp-content/uploads/2020/09/BFD-CITIZENS-CHARTER-2022.pdf",
+        "agency": "BFP / Quezon City",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "RA 9514 Revised Fire Code of the Philippines of 2008",
+        "url": "https://lawphil.net/statutes/repacts/ra2008/ra_9514_2008.html",
+        "agency": "Congress of the Philippines (Lawphil)",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "Bureau of Fire Protection",
+        "url": "https://bfp.gov.ph/",
+        "agency": "BFP",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      }
+    ],
+    "confirmNote": "Confirm current requirements with the Bureau of Fire Protection.",
+    "related": [
+      "bfp-fsic"
+    ]
+  },
+  {
+    "abbr": null,
+    "scope": "local",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": "Per the IRR, health officers inspect food establishments regularly, at least every six months, and more often depending on class.",
+    "fees": null,
+    "processing": null,
+    "validity": "Per the PD 856 IRR (Chapter III): valid one year, expiring December 31. LGU practice may vary.",
+    "renewal": "Renewed annually. Report a change of occupant or ownership to the health office within 14 days (per the IRR).",
+    "officialUrl": null,
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "annual",
+      "months": 12,
+      "note": "Expires December 31 each year per IRR; LGU schedule may vary."
+    },
+    "id": "sanitary-permit",
+    "name": "Sanitary Permit",
+    "agencyId": "lgu",
+    "agencyName": "City/Municipal Health Office (LGU)",
+    "category": "safety",
+    "label": "industry",
+    "industries": [
+      "food",
+      "tourism",
+      "services",
+      "healthcare"
+    ],
+    "summary": "A local health office permit for establishments covered by the Sanitation Code, such as food establishments. It is issued after a satisfactory sanitary inspection.",
+    "overview": "PD 856 and its IRR require food establishments serving the public to hold a sanitary permit from the city or municipal health office. The Code also covers other premises such as public swimming places, lodging, and personal service establishments.",
+    "purpose": "To confirm premises meet sanitation standards for public health.",
+    "whoNeeds": "Food establishments (restaurants, eateries, bakeries, food stalls, etc.) and other establishments covered by PD 856, as applied by your LGU. Not every business needs one; the LGU decides based on activity.",
+    "whenToApply": "Usually with the business permit application or renewal, once premises are ready for inspection.",
+    "documents": [
+      "Application form from the local health office (the IRR refers to EHS Form No. 110)",
+      "Documents the LGU health office requires, such as health certificates of workers or water test results; these vary by LGU"
+    ],
+    "whereToApply": "City or municipal health office / sanitation office, often through the business permit one-stop shop.",
+    "steps": [
+      {
+        "title": "Apply",
+        "detail": "File the application with the local health office."
+      },
+      {
+        "title": "Sanitary inspection",
+        "detail": "A sanitary inspector inspects the premises; the permit is issued only on a satisfactory rating."
+      },
+      {
+        "title": "Pay fees",
+        "detail": "Pay the fee set by the local ordinance."
+      },
+      {
+        "title": "Post the permit",
+        "detail": "Display the permit conspicuously."
+      }
+    ],
+    "commonMistakes": [
+      "Opening before getting a satisfactory inspection",
+      "Not posting the permit",
+      "Not renewing every year",
+      "Assuming a food permit from another agency replaces the local sanitary permit"
+    ],
+    "laws": [
+      {
+        "title": "PD 856 Code on Sanitation of the Philippines",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/15313"
+      },
+      {
+        "title": "IRR of Chapter III (Food Establishments) of PD 856",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/39219"
+      }
+    ],
+    "sources": [
+      {
+        "title": "PD 856 Code on Sanitation of the Philippines",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/15313",
+        "agency": "Supreme Court E-Library",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "IRR of Chapter III (Food Establishments), PD 856",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/39219",
+        "agency": "Supreme Court E-Library",
+        "verified": "2026-11-30",
+        "status": "ok"
+      }
+    ],
+    "confirmNote": "Confirm current requirements with the issuing agency or local health office.",
+    "related": [
+      "health-certificate",
+      "food-safety-sanitation"
+    ]
+  },
+  {
+    "abbr": null,
+    "scope": "local",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": null,
+    "fees": null,
+    "processing": null,
+    "validity": "At least yearly renewal per the IRR; check local ordinance.",
+    "renewal": "Per the IRR, renewed at least yearly or as local ordinance requires; not transferable.",
+    "officialUrl": null,
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "annual",
+      "months": 12,
+      "note": "At least yearly per IRR; local ordinance may require more often."
+    },
+    "id": "health-certificate",
+    "name": "Health Certificate (Food Handlers and Covered Workers)",
+    "agencyId": "lgu",
+    "agencyName": "City/Municipal Health Office (LGU)",
+    "category": "safety",
+    "label": "industry",
+    "industries": [
+      "food",
+      "tourism",
+      "services",
+      "healthcare"
+    ],
+    "summary": "A health certificate issued by the local health officer for workers in food establishments, after medical examination.",
+    "overview": "PD 856 requires people employed in food establishments to hold a health certificate issued by the city or municipal health officer. Other covered personal-service workers may also be required by local rules.",
+    "purpose": "To keep workers with communicable diseases from handling food.",
+    "whoNeeds": "Workers in food establishments (cooks, servers, food handlers). Coverage of other occupations depends on local health rules and the LGU. Not required for businesses with no food handling unless local rules say so.",
+    "whenToApply": "Before the worker starts, and for the sanitary permit application.",
+    "documents": [
+      "Results of physical and medical examination as required by the local health office",
+      "Immunization records if required",
+      "Application form from the local health office (IRR refers to EHS Form Nos. 102-A, B, C)"
+    ],
+    "whereToApply": "City or municipal health office.",
+    "steps": [
+      {
+        "title": "Undergo examination",
+        "detail": "Get the medical exams and immunizations required by the local health office."
+      },
+      {
+        "title": "Attend briefing",
+        "detail": "The IRR says a briefing by the health office precedes issuance."
+      },
+      {
+        "title": "Receive certificate",
+        "detail": "Wear or display the certificate while working as the IRR requires."
+      }
+    ],
+    "commonMistakes": [
+      "Letting employees start before getting certificates",
+      "Using another person's certificate (non-transferable)",
+      "Letting it lapse past the renewal date",
+      "Not sending workers with illness home"
+    ],
+    "laws": [
+      {
+        "title": "PD 856 Code on Sanitation of the Philippines",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/15313"
+      },
+      {
+        "title": "IRR of Chapter III (Food Establishments) of PD 856",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/39219"
+      }
+    ],
+    "sources": [
+      {
+        "title": "IRR of Chapter III (Food Establishments), PD 856",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/39219",
+        "agency": "Supreme Court E-Library",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "PD 856 Code on Sanitation of the Philippines",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/15313",
+        "agency": "Supreme Court E-Library",
+        "verified": "2026-11-30",
+        "status": "ok"
+      }
+    ],
+    "confirmNote": "Confirm current requirements with the issuing agency or local health office.",
+    "related": [
+      "sanitary-permit",
+      "food-safety-sanitation"
+    ]
+  },
+  {
+    "abbr": null,
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": "Inspections by LGU sanitary inspectors, FDA or DA depending on the activity.",
+    "fees": null,
+    "processing": null,
+    "validity": null,
+    "renewal": null,
+    "officialUrl": null,
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "varies"
+    },
+    "id": "food-safety-sanitation",
+    "name": "Food Safety and Sanitation Compliance",
+    "agencyId": "lgu",
+    "agencyName": "LGU Health/Sanitation Office; DOH-FDA; Department of Agriculture",
+    "category": "safety",
+    "label": "industry",
+    "industries": [
+      "food",
+      "agri",
+      "tourism"
+    ],
+    "summary": "Ongoing duties of food businesses to keep food safe and premises sanitary, and to allow inspections. Applies only to businesses that handle food.",
+    "overview": "The Food Safety Act (RA 10611) and the Sanitation Code (PD 856) set responsibilities across the food chain. Local governments enforce food safety for restaurants, markets, water refilling stations and street food in their area; DOH-FDA covers processed and prepackaged food; the DA covers primary production.",
+    "purpose": "To protect consumers from unsafe food.",
+    "whoNeeds": "Businesses that produce, process, prepare, sell or handle food, including restaurants, canteens, food stalls and food manufacturers. Not every business is a food establishment; an online seller of non-food items or an office service provider is not covered by these food rules.",
+    "whenToApply": "Continuously while operating; confirm the specific permits (sanitary permit, FDA license) before opening.",
+    "documents": [
+      "No single document list; typically the sanitary permit, worker health certificates, and an FDA license or registration for manufacturers/processors where applicable"
+    ],
+    "whereToApply": "Local health/sanitation office for restaurants and similar; FDA for processed/prepackaged food manufacturing and trading.",
+    "steps": [
+      {
+        "title": "Identify your category",
+        "detail": "Determine whether you prepare food for sale, process or pack it, or only sell packaged goods."
+      },
+      {
+        "title": "Get local permits",
+        "detail": "Secure the sanitary permit and worker health certificates from the local health office."
+      },
+      {
+        "title": "Check FDA requirements",
+        "detail": "If you manufacture, import or distribute processed food, ask FDA about licensing and product registration."
+      },
+      {
+        "title": "Maintain hygiene",
+        "detail": "Follow good practices, keep records, and allow inspectors in."
+      },
+      {
+        "title": "Act on unsafe food",
+        "detail": "The Act says operators should start withdrawing suspect food and notify the regulator."
+      }
+    ],
+    "commonMistakes": [
+      "Assuming a business permit alone covers food safety",
+      "Skipping worker health certificates",
+      "Not knowing whether FDA or the LGU regulates your activity",
+      "Ignoring sanitary orders after inspection"
+    ],
+    "laws": [
+      {
+        "title": "RA 10611 Food Safety Act of 2013",
+        "url": "https://legacy.senate.gov.ph/republic_acts/ra%2010611.pdf"
+      },
+      {
+        "title": "PD 856 Code on Sanitation of the Philippines",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/15313"
+      }
+    ],
+    "sources": [
+      {
+        "title": "RA 10611 Food Safety Act of 2013",
+        "url": "https://legacy.senate.gov.ph/republic_acts/ra%2010611.pdf",
+        "agency": "Philippine Senate",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "PD 856 Code on Sanitation of the Philippines",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/15313",
+        "agency": "Supreme Court E-Library",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "IRR of Chapter III (Food Establishments), PD 856",
+        "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/39219",
+        "agency": "Supreme Court E-Library",
+        "verified": "2026-11-30",
+        "status": "ok"
+      }
+    ],
+    "confirmNote": "Confirm current requirements with the LGU health office, FDA or DA, depending on your activity.",
+    "related": [
+      "sanitary-permit",
+      "health-certificate"
+    ]
+  },
+  {
+    "abbr": "ECC",
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": null,
+    "fees": null,
+    "processing": null,
+    "validity": "Per DAO 2003-30, an ECC can expire if the project is not implemented within five years of issuance.",
+    "renewal": null,
+    "officialUrl": "https://emb.gov.ph/",
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "none"
+    },
+    "category": "environment",
+    "label": "conditional",
+    "agencyId": "denr-emb",
+    "agencyName": "DENR Environmental Management Bureau (EMB), Regional Office",
+    "confirmNote": "Confirm current requirements with the DENR-EMB regional office (Region 10 / EMB Region X for Cagayan de Oro).",
+    "industries": [
+      "manufacturing",
+      "food",
+      "healthcare",
+      "construction",
+      "agri"
+    ],
+    "id": "ecc",
+    "name": "Environmental Compliance Certificate",
+    "summary": "A DENR-EMB certificate for projects covered by the Philippine Environmental Impact Statement (EIS) System. Only certain projects need it.",
+    "overview": "PD 1586 established the EIS System. Under DAO 2003-30, projects classified as environmentally critical or located in environmentally critical areas need an ECC after impact assessment. Other projects may instead get a Certificate of Non-Coverage.",
+    "purpose": "To ensure environmental impacts are assessed and managed before a project proceeds.",
+    "whoNeeds": "Proponents of projects classified as environmentally critical (Category A) or non-critical projects located in environmentally critical areas (Category B). Small retail shops, online sellers and ordinary service providers do not automatically need this. Coverage depends on the activity, size and location. Examples that may trigger coverage include heavy industry, mining, large infrastructure and projects in protected areas; ask the DENR-EMB regional office to confirm.",
+    "whenToApply": "Before project construction or operation, early in planning and before LGU permits that need the ECC.",
+    "documents": [
+      "Project description and the impact assessment document required for your category (EIS or IEE), as set by EMB",
+      "Other requirements per EMB's procedural manual; ask the regional office"
+    ],
+    "whereToApply": "DENR-EMB Regional Office with jurisdiction (EMB Region X for Cagayan de Oro); some projects go to the EMB Central Office.",
+    "steps": [
+      {
+        "title": "Check coverage",
+        "detail": "Ask the EMB regional office whether your project is covered and its category."
+      },
+      {
+        "title": "Prepare documents",
+        "detail": "Prepare the EIS or IEE or project description as required."
+      },
+      {
+        "title": "Submit and pay",
+        "detail": "File the application and pay EMB's fees."
+      },
+      {
+        "title": "Review",
+        "detail": "EMB reviews and may request more information."
+      },
+      {
+        "title": "Decision",
+        "detail": "EMB issues the ECC or denies the application."
+      }
+    ],
+    "commonMistakes": [
+      "Assuming every business needs an ECC",
+      "Not checking coverage with EMB before construction",
+      "Starting a covered project without an ECC",
+      "Changing project scope without amending the ECC"
+    ],
+    "laws": [
+      {
+        "title": "PD 1586 Establishing the Philippine EIS System",
+        "url": null
+      },
+      {
+        "title": "DENR AO 2003-30 IRR of the Philippine EIS System",
+        "url": "https://apidb.denr.gov.ph/infores/uploads/policy/2003/dao2003-30.pdf"
+      }
+    ],
+    "sources": [
+      {
+        "title": "DENR AO 2003-30 IRR of the Philippine EIS System",
+        "url": "https://apidb.denr.gov.ph/infores/uploads/policy/2003/dao2003-30.pdf",
+        "agency": "DENR",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "EMB Region 12 Front Line Services",
+        "url": "https://r12.emb.gov.ph/front-line-services/",
+        "agency": "DENR-EMB Region 12",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      },
+      {
+        "title": "Environmental Management Bureau",
+        "url": "https://emb.gov.ph/",
+        "agency": "DENR-EMB",
+        "verified": "2026-11-30",
+        "status": "unverified"
+      },
+      {
+        "title": "FOI Philippines: DENR-EMB agency page",
+        "url": "https://www.foi.gov.ph/agencies/denremb/",
+        "agency": "DENR-EMB / FOI",
+        "verified": "2026-11-30",
+        "status": "ok"
+      }
+    ],
+    "related": [
+      "cnc"
+    ]
+  },
+  {
+    "abbr": "CNC",
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": null,
+    "fees": null,
+    "processing": null,
+    "validity": null,
+    "renewal": null,
+    "officialUrl": "https://emb.gov.ph/",
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "varies"
+    },
+    "category": "environment",
+    "label": "conditional",
+    "agencyId": "denr-emb",
+    "agencyName": "DENR Environmental Management Bureau (EMB), Regional Office",
+    "confirmNote": "Confirm current requirements with the DENR-EMB regional office (Region 10 / EMB Region X for Cagayan de Oro).",
+    "industries": [
+      "manufacturing",
+      "food",
+      "healthcare",
+      "construction",
+      "agri"
+    ],
+    "id": "cnc",
+    "name": "Certificate of Non-Coverage",
+    "summary": "An EMB certification that, based on your project description, your project is not covered by the EIS System and does not need an ECC.",
+    "overview": "Under DAO 2003-30, the EMB can certify that a project is not covered and needs no ECC. Some projects (Category D) may secure a CNC.",
+    "purpose": "To give written confirmation that no ECC is needed, which LGUs or agencies sometimes ask for.",
+    "whoNeeds": "Proponents whose projects are not covered by the EIS System and who need proof of that. Small retail shops, online sellers and ordinary service providers do not automatically need this. Coverage depends on the activity, size and location. A CNC is only requested when an agency or LGU asks for it or you want proof; ask the EMB regional office.",
+    "whenToApply": "Before starting the project, when proof of non-coverage is needed.",
+    "documents": [
+      "Project description, per EMB requirements; ask the regional office for the current checklist"
+    ],
+    "whereToApply": "DENR-EMB Regional Office (EMB Region X for Cagayan de Oro).",
+    "steps": [
+      {
+        "title": "Check with EMB",
+        "detail": "Ask the regional office whether you need a CNC."
+      },
+      {
+        "title": "Submit project description",
+        "detail": "File the required documents."
+      },
+      {
+        "title": "Receive decision",
+        "detail": "EMB issues the CNC or tells you the project is covered."
+      }
+    ],
+    "commonMistakes": [
+      "Assuming a CNC is required for every business",
+      "Describing the project inaccurately",
+      "Expanding the project later without rechecking coverage"
+    ],
+    "laws": [
+      {
+        "title": "DENR AO 2003-30 IRR of the Philippine EIS System",
+        "url": "https://apidb.denr.gov.ph/infores/uploads/policy/2003/dao2003-30.pdf"
+      }
+    ],
+    "sources": [
+      {
+        "title": "DENR AO 2003-30 IRR of the Philippine EIS System",
+        "url": "https://apidb.denr.gov.ph/infores/uploads/policy/2003/dao2003-30.pdf",
+        "agency": "DENR",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "EMB Region 12 Front Line Services",
+        "url": "https://r12.emb.gov.ph/front-line-services/",
+        "agency": "DENR-EMB Region 12",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      },
+      {
+        "title": "Environmental Management Bureau",
+        "url": "https://emb.gov.ph/",
+        "agency": "DENR-EMB",
+        "verified": "2026-11-30",
+        "status": "unverified"
+      }
+    ],
+    "related": [
+      "ecc"
+    ]
+  },
+  {
+    "abbr": "WDP",
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": null,
+    "fees": null,
+    "processing": null,
+    "validity": null,
+    "renewal": null,
+    "officialUrl": "https://emb.gov.ph/",
+    "verification": "unverified",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "varies"
+    },
+    "category": "environment",
+    "label": "conditional",
+    "agencyId": "denr-emb",
+    "agencyName": "DENR Environmental Management Bureau (EMB), Regional Office",
+    "confirmNote": "Confirm current requirements with the DENR-EMB regional office (Region 10 / EMB Region X for Cagayan de Oro).",
+    "industries": [
+      "manufacturing",
+      "food",
+      "healthcare",
+      "construction",
+      "agri"
+    ],
+    "id": "wastewater-discharge-permit",
+    "name": "Wastewater Discharge Permit",
+    "summary": "A permit from DENR-EMB for discharging wastewater into water bodies under the Clean Water Act. Applies only to certain dischargers.",
+    "overview": "RA 9275 regulates wastewater discharges. Establishments that discharge regulated wastewater into water bodies or land must be permitted by the DENR (EMB) and meet effluent standards.",
+    "purpose": "To control water pollution from industrial and commercial wastewater.",
+    "whoNeeds": "Facilities that discharge wastewater from their operations, such as certain manufacturers, food processors, slaughterhouses or hospitals. Small retail shops, online sellers and ordinary service providers do not automatically need this. Coverage depends on the activity, size and location. Businesses that only discharge ordinary domestic sewage through a sewer connection are usually handled differently; ask EMB.",
+    "whenToApply": "Before discharging, after any ECC and wastewater treatment is in place.",
+    "documents": [
+      "Application form and supporting documents per EMB; ask the regional office for the checklist"
+    ],
+    "whereToApply": "DENR-EMB Regional Office (EMB Region X for Cagayan de Oro).",
+    "steps": [
+      {
+        "title": "Check coverage",
+        "detail": "Ask EMB whether your discharge needs a permit."
+      },
+      {
+        "title": "Apply",
+        "detail": "Submit the application and wastewater details."
+      },
+      {
+        "title": "Pay and evaluate",
+        "detail": "EMB evaluates and may inspect or sample effluent."
+      },
+      {
+        "title": "Receive permit",
+        "detail": "EMB issues the permit if you meet standards."
+      }
+    ],
+    "commonMistakes": [
+      "Assuming all businesses need it",
+      "Discharging before approval",
+      "Not monitoring effluent as required"
+    ],
+    "laws": [
+      {
+        "title": "RA 9275 Philippine Clean Water Act of 2004",
+        "url": "https://lawphil.net/statutes/repacts/ra2004/ra_9275_2004.html"
+      }
+    ],
+    "sources": [
+      {
+        "title": "EMB Region 12 Front Line Services",
+        "url": "https://r12.emb.gov.ph/front-line-services/",
+        "agency": "DENR-EMB Region 12",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      },
+      {
+        "title": "Environmental Management Bureau",
+        "url": "https://emb.gov.ph/",
+        "agency": "DENR-EMB",
+        "verified": "2026-11-30",
+        "status": "unverified"
+      },
+      {
+        "title": "FOI Philippines: DENR-EMB agency page",
+        "url": "https://www.foi.gov.ph/agencies/denremb/",
+        "agency": "DENR-EMB / FOI",
+        "verified": "2026-11-30",
+        "status": "ok"
+      }
+    ],
+    "related": [
+      "ecc"
+    ]
+  },
+  {
+    "abbr": "POA",
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": null,
+    "fees": null,
+    "processing": null,
+    "validity": null,
+    "renewal": null,
+    "officialUrl": "https://emb.gov.ph/",
+    "verification": "unverified",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "varies"
+    },
+    "category": "environment",
+    "label": "conditional",
+    "agencyId": "denr-emb",
+    "agencyName": "DENR Environmental Management Bureau (EMB), Regional Office",
+    "confirmNote": "Confirm current requirements with the DENR-EMB regional office (Region 10 / EMB Region X for Cagayan de Oro).",
+    "industries": [
+      "manufacturing",
+      "food",
+      "healthcare",
+      "construction",
+      "agri"
+    ],
+    "id": "poa-permit",
+    "name": "Permit to Operate Air Pollution Source Installation",
+    "summary": "A DENR-EMB permit for operating certain air pollution sources, such as boilers, generators or furnaces, under the Clean Air Act.",
+    "overview": "RA 8749 regulates emissions from stationary sources. Operators of covered air pollution source installations must have a permit to operate from the DENR-EMB.",
+    "purpose": "To keep emissions within standards.",
+    "whoNeeds": "Operators of regulated stationary sources, such as large boilers, generators, furnaces or process equipment. Small retail shops, online sellers and ordinary service providers do not automatically need this. Coverage depends on the activity, size and location. Ask EMB whether your equipment is covered.",
+    "whenToApply": "Before operating the covered source.",
+    "documents": [
+      "Application and equipment details per EMB; ask the regional office"
+    ],
+    "whereToApply": "DENR-EMB Regional Office (EMB Region X for Cagayan de Oro).",
+    "steps": [
+      {
+        "title": "Check coverage",
+        "detail": "Ask EMB whether your equipment needs a permit."
+      },
+      {
+        "title": "Apply",
+        "detail": "Submit equipment and emissions information."
+      },
+      {
+        "title": "Evaluate",
+        "detail": "EMB reviews and may require emission testing."
+      },
+      {
+        "title": "Receive permit",
+        "detail": "EMB issues the permit to operate."
+      }
+    ],
+    "commonMistakes": [
+      "Assuming small equipment is covered or exempt without asking",
+      "Operating before approval",
+      "Skipping required emission tests"
+    ],
+    "laws": [
+      {
+        "title": "RA 8749 Philippine Clean Air Act of 1999",
+        "url": "https://lawphil.net/statutes/repacts/ra1999/ra_8749_1999.html"
+      }
+    ],
+    "sources": [
+      {
+        "title": "EMB Region 12 Front Line Services",
+        "url": "https://r12.emb.gov.ph/front-line-services/",
+        "agency": "DENR-EMB Region 12",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      },
+      {
+        "title": "Environmental Management Bureau",
+        "url": "https://emb.gov.ph/",
+        "agency": "DENR-EMB",
+        "verified": "2026-11-30",
+        "status": "unverified"
+      },
+      {
+        "title": "FOI Philippines: DENR-EMB agency page",
+        "url": "https://www.foi.gov.ph/agencies/denremb/",
+        "agency": "DENR-EMB / FOI",
+        "verified": "2026-11-30",
+        "status": "ok"
+      }
+    ],
+    "related": [
+      "ecc",
+      "pco-accreditation"
+    ]
+  },
+  {
+    "abbr": null,
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": null,
+    "fees": null,
+    "processing": null,
+    "validity": null,
+    "renewal": null,
+    "officialUrl": "https://emb.gov.ph/",
+    "verification": "partial",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "varies"
+    },
+    "category": "environment",
+    "label": "conditional",
+    "agencyId": "denr-emb",
+    "agencyName": "DENR Environmental Management Bureau (EMB), Regional Office",
+    "confirmNote": "Confirm current requirements with the DENR-EMB regional office (Region 10 / EMB Region X for Cagayan de Oro).",
+    "industries": [
+      "manufacturing",
+      "food",
+      "healthcare",
+      "construction",
+      "agri"
+    ],
+    "id": "hazwaste-generator",
+    "name": "Hazardous Waste Generator Registration and Related Permits",
+    "summary": "Registration with DENR-EMB for businesses that generate hazardous waste, with related permits for transport and treatment as applicable.",
+    "overview": "RA 6969 regulates toxic substances and hazardous wastes. Generators register with the EMB under the hazardous waste rules (DAO 92-29 and later issuances such as DAO 2004-36).",
+    "purpose": "To track and safely manage hazardous waste.",
+    "whoNeeds": "Businesses that generate hazardous waste, such as used oil, waste chemicals, batteries or infectious waste in significant amounts, depending on EMB rules. Small retail shops, online sellers and ordinary service providers do not automatically need this. Coverage depends on the activity, size and location. Ask EMB whether your waste is covered.",
+    "whenToApply": "Once you generate hazardous waste, and before hauling or disposing of it.",
+    "documents": [
+      "Registration documents per EMB; ask the regional office or hazwaste@emb.gov.ph"
+    ],
+    "whereToApply": "DENR-EMB Regional Office (EMB Region X for Cagayan de Oro); central office inquiries: hazwaste@emb.gov.ph.",
+    "steps": [
+      {
+        "title": "Identify your waste",
+        "detail": "Determine whether your waste is hazardous under EMB rules."
+      },
+      {
+        "title": "Register",
+        "detail": "Apply for generator registration with the regional office."
+      },
+      {
+        "title": "Use accredited handlers",
+        "detail": "Engage EMB-registered transporters and treatment facilities."
+      }
+    ],
+    "commonMistakes": [
+      "Mixing hazardous waste with regular garbage",
+      "Using unaccredited haulers",
+      "Not registering",
+      "Poor storage"
+    ],
+    "laws": [
+      {
+        "title": "RA 6969 Toxic Substances and Hazardous and Nuclear Wastes Control Act of 1990",
+        "url": "https://lawphil.net/statutes/repacts/ra1990/ra_6969_1990.html"
+      },
+      {
+        "title": "DENR AO 92-29 Hazardous Waste Management",
+        "url": "https://apidb.denr.gov.ph/infores/uploads/policy/1992/ENV_DAO_92-29.pdf"
+      },
+      {
+        "title": "DENR AO 2004-36",
+        "url": null
+      }
+    ],
+    "sources": [
+      {
+        "title": "PNTR: Registration of hazardous waste generators",
+        "url": "https://pntr.gov.ph/emb-e1/",
+        "agency": "DTI / PNTR",
+        "verified": "2026-11-30",
+        "status": "ok"
+      },
+      {
+        "title": "EMB Region 12 Front Line Services",
+        "url": "https://r12.emb.gov.ph/front-line-services/",
+        "agency": "DENR-EMB Region 12",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      },
+      {
+        "title": "Environmental Management Bureau",
+        "url": "https://emb.gov.ph/",
+        "agency": "DENR-EMB",
+        "verified": "2026-11-30",
+        "status": "unverified"
+      }
+    ],
+    "related": [
+      "ecc",
+      "wastewater-discharge-permit"
+    ]
+  },
+  {
+    "abbr": "PCO",
+    "scope": "national",
+    "eligibility": null,
+    "exemptions": null,
+    "assessment": null,
+    "inspection": null,
+    "fees": null,
+    "processing": null,
+    "validity": null,
+    "renewal": null,
+    "officialUrl": "https://emb.gov.ph/",
+    "verification": "unverified",
+    "lastVerified": "2026-11-30",
+    "renewalCycle": {
+      "type": "varies"
+    },
+    "category": "environment",
+    "label": "conditional",
+    "agencyId": "denr-emb",
+    "agencyName": "DENR Environmental Management Bureau (EMB), Regional Office",
+    "confirmNote": "Confirm current requirements with the DENR-EMB regional office (Region 10 / EMB Region X for Cagayan de Oro).",
+    "industries": [
+      "manufacturing",
+      "food",
+      "healthcare",
+      "construction",
+      "agri"
+    ],
+    "id": "pco-accreditation",
+    "name": "Pollution Control Officer Accreditation",
+    "summary": "Some pollution-generating establishments must have an EMB-accredited Pollution Control Officer. Only certain facilities need one.",
+    "overview": "DENR rules require covered facilities to appoint a PCO accredited by the EMB. The accreditation details here are unverified; check with EMB.",
+    "purpose": "To have a trained person responsible for environmental compliance.",
+    "whoNeeds": "Establishments that EMB rules identify as pollution sources. Small retail shops, online sellers and ordinary service providers do not automatically need this. Coverage depends on the activity, size and location. Ask the EMB regional office whether you need one.",
+    "whenToApply": "When EMB rules require it for your facility.",
+    "documents": [],
+    "whereToApply": "DENR-EMB Regional Office (EMB Region X for Cagayan de Oro).",
+    "steps": [
+      {
+        "title": "Check requirement",
+        "detail": "Ask EMB whether your facility must have a PCO."
+      },
+      {
+        "title": "Get accredited",
+        "detail": "Follow EMB's accreditation process for the PCO."
+      }
+    ],
+    "commonMistakes": [
+      "Assuming every business needs a PCO",
+      "Appointing someone not accredited",
+      "Letting accreditation lapse"
+    ],
+    "laws": [
+      {
+        "title": "DENR AO 2014-02 Revised Guidelines on Pollution Control Officers (secondary listing; verify)",
+        "url": "https://leap.unep.org/en/countries/ph/national-legislation/denr-administrative-order-no-2014-02-revised-guidelines-pollution"
+      }
+    ],
+    "sources": [
+      {
+        "title": "DAO 2014-02 Revised Guidelines on Pollution Control Officers (listing)",
+        "url": "https://leap.unep.org/en/countries/ph/national-legislation/denr-administrative-order-no-2014-02-revised-guidelines-pollution",
+        "agency": "UNEP LEAP (secondary)",
+        "verified": "2026-11-30",
+        "status": "unverified"
+      },
+      {
+        "title": "EMB Region 12 Front Line Services",
+        "url": "https://r12.emb.gov.ph/front-line-services/",
+        "agency": "DENR-EMB Region 12",
+        "verified": "2026-11-30",
+        "status": "unreachable"
+      },
+      {
+        "title": "Environmental Management Bureau",
+        "url": "https://emb.gov.ph/",
+        "agency": "DENR-EMB",
+        "verified": "2026-11-30",
+        "status": "unverified"
+      }
+    ],
+    "related": [
+      "poa-permit",
+      "wastewater-discharge-permit"
+    ]
+  }
+]

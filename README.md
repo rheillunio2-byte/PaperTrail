@@ -36,16 +36,31 @@ Live literature search works in both modes and needs no keys.
 
 ## ✨ Features
 
-- **Discover**: search OpenAlex and Crossref by keywords, author or DOI, with paging, abstract previews and automatic fallback between providers.
-- **Review before import**: see every field, its source and retrieval date, and any duplicates before anything is saved.
-- **Library**: edit, delete (with undo), advanced filters (year, topic, keyword, tag, status, source), five sort orders, collections, bulk actions, bookmarks, private notes, tags and reading status (To read / Reading / Completed).
-- **Provenance everywhere**: badges separate provider-verified metadata, your own entries and sample records. Edited provider fields are recorded.
-- **Citation map**: verified links from provider reference lists, links you declare yourself and sample links are drawn differently. Filters, network statistics, node panels with incoming and outgoing links, and on-demand exploration of references and citing works.
-- **Gap explorer**: underrepresented theme combinations in *your* collection with supporting papers, an explanation of how each was produced, saved directions and a plain-language methodology and limitations section.
-- **Export**: BibTeX and CSV (selection, filter, collection or everything), BibTeX import, citations in APA 7, MLA 9 and Chicago with missing fields called out, and real DOI links to share.
-- **Insights**: dashboard statistics computed from your actual library, with external citation counts kept separate.
-- **Accounts (optional)**: Supabase Auth, row-level security, cloud persistence and one-click upload of an existing local library.
-- **Polish**: responsive layout, dark mode (system, light or dark), keyboard navigation, focus management, reduced-motion support, loading skeletons, empty and error states.
+**Discover**
+- Search OpenAlex and Crossref by title, keywords, topic, author, journal or DOI, with year, type, field, open-access and minimum-citation filters, four sort orders, paging and abstract previews. Filters a source cannot apply are reported, never silently dropped.
+- **DOI intelligence**: paste a DOI to see full metadata (affiliations, volume/issue/pages, open-access status), citations in **APA 7, MLA 9, Chicago and IEEE**, related publications, and save to your library.
+- **Review before import**: every field, its source and retrieval date, and any duplicates are shown before anything is saved.
+
+**Library and reading**
+- Edit, delete (with undo), duplicate detection, collections, tags, favorites, notes, bulk actions, pagination for large libraries, and statuses *To read / Currently reading / Completed / Important / Archived*.
+- **Reading workspace**: progress, a structured extraction template (problem, objectives, questions, framework, design, participants, sampling, instruments, analysis, findings, strengths, limitations, recommendations, opportunities), highlights and quotations with page numbers. Export as Markdown, PDF or JSON.
+- Provenance badges separate provider metadata, your own entries and sample records.
+
+**Analysis**
+- **Citation map**: verified links from provider reference lists, links you declare, sample links, plus clearly separate *shared keyword* and *shared author-name* links. Search in the network, filters, statistics, node panels with abstract preview, DOI, citation count and source link, and live exploration of references and citing works.
+- **Gap Explorer 2.0**: enter a research topic; PaperTrail retrieves up to 120 real works, summarises topics, methods, populations, places, trends and limitations stated in abstracts, and suggests *possible research opportunities* (combinations that are common but rarely co-occur). Each shows supporting works, abstract evidence, years, template research questions and limitations. A separate tab analyses your own collection.
+- **Literature review matrix**: custom columns, per-cell editing, filters by year or methodology, side-by-side comparison, cells that fill from your workspace or are clearly marked *auto-detected*. Export CSV, Excel, PDF or JSON.
+- **Analytics**: your library by year, topic, author, method and citations, plus a topic explorer that shows works per year across *all* OpenAlex matches. Every chart states how many publications it covers and when the data was retrieved.
+
+**AI research assistant (optional, server-side key)**
+- Explain abstracts, summarise, extract objectives/methods/findings/limitations, compare sources, organise by theme, suggest questions and keywords, outline and draft a synthesis, and check your own draft against your sources.
+- It sees only the publications you tick (title, authors, abstract, your notes). Answers cite `[S1]`-style source ids, label AI interpretations, and are **verified on the server**: unknown citations are removed, quotations not found in the supplied text are flagged, and uncited passages are reported. It never claims to have read a full paper.
+
+**Export and backup**
+- BibTeX, CSV, Excel, PDF reports (library, matrix, notes, gap reports) and a JSON backup that can be re-imported without creating duplicates.
+
+**Accounts and polish**
+- Optional Supabase accounts with row-level security, password recovery, and one-click upload of a local library. Dashboard with quick actions, currently reading, recently viewed/added, activity and frequently explored topics. Responsive layout, dark mode, keyboard navigation, reduced-motion support.
 
 ## 🖼 Screenshots
 
@@ -110,18 +125,29 @@ Open the URL Vite prints (usually `http://localhost:5173`). Search works immedia
 
 Optionally set `VITE_CONTACT_EMAIL` so OpenAlex and Crossref place your requests in their faster "polite" pools.
 
+### Optional: AI research assistant
+
+The assistant runs in a serverless function (`api/assistant.js`) so the key never reaches the browser.
+
+1. Create an API key with your model provider (the function uses the Anthropic Messages API).
+2. Add it to `.env.local` as `ANTHROPIC_API_KEY=...` (no `VITE_` prefix, so it is never bundled into client code). Optional: `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`), `ASSISTANT_RATE_LIMIT` (requests per hour per user/IP, default 30), `ASSISTANT_MAX_TOKENS` (default 1500).
+3. `npm run dev` serves `/api/assistant` through a small Vite middleware, so no extra tooling is needed locally.
+4. If Supabase is configured the assistant **requires sign-in** (the server verifies the user's token) to protect your key from abuse. Set `ASSISTANT_REQUIRE_AUTH=false` to disable that, or `true` to require sign-in explicitly. Also set `SUPABASE_URL` and `SUPABASE_ANON_KEY` as *server* variables on Vercel (the same values as the `VITE_` ones).
+
+Without a key the rest of the app works and the Assistant page explains that it is not configured.
+
 ### Deploy to Vercel
 
 1. Import the repository in Vercel and set the **Root Directory** to the folder containing `package.json`.
 2. Framework preset: **Vite** (build `npm run build`, output `dist`). `vercel.json` adds security headers including a Content-Security-Policy.
-3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and optionally `VITE_CONTACT_EMAIL` under Project Settings → Environment Variables, then redeploy.
-4. In Supabase, add your Vercel URL under **Authentication → URL Configuration** so confirmation emails link back to the site.
+3. Add environment variables under Project Settings → Environment Variables, then redeploy: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, optionally `VITE_CONTACT_EMAIL` (client) and, for the assistant, `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (server only). Re-run `supabase/schema.sql` once if you are upgrading from v3: it is safe to re-run and adds the new columns and the `matrices` table.
+4. In Supabase, add your Vercel URL under **Authentication → URL Configuration** so confirmation and password-recovery emails link back to the site.
 
 If you use a custom Supabase domain, add it to `connect-src` in `vercel.json`. Any static host works; the app is a plain SPA with hash routing.
 
 ## 🧰 Technology stack
 
-React 18 · Vite 5 · Framer Motion · Lucide · custom CSS with design tokens · OpenAlex and Crossref REST APIs (called directly from the browser, no secrets) · optional Supabase (PostgreSQL, Auth, Row Level Security) over plain `fetch`, so no extra client dependency.
+React 18 · Vite 5 · Framer Motion · Lucide · custom CSS with design tokens · OpenAlex and Crossref REST APIs (called directly from the browser, no secrets) · optional Supabase (PostgreSQL, Auth, Row Level Security) over plain `fetch`, a Vercel serverless function for the AI assistant, and dependency-free XLSX and PDF writers.
 
 Full design notes, the data model and the security model are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -145,6 +171,7 @@ Original illustrations used in the app are in `public/images/`. The animated gra
 
 ```text
 PaperTrail/                    (app folder)
+├── api/                       serverless AI assistant (Vercel) + shared handler code
 ├── supabase/schema.sql        tables, constraints, RLS policies
 ├── public/                    brand SVGs and illustrations
 ├── src/
@@ -157,6 +184,14 @@ PaperTrail/                    (app folder)
 │   │   ├── papers.js          model, validation, duplicates, filtering
 │   │   ├── graph.js           edge classification, layout, statistics
 │   │   ├── gaps.js            collection-based gap analysis
+│   │   ├── literature.js      corpus analysis and topic gap suggestions
+│   │   ├── corpus.js          bounded retrieval of works for a topic
+│   │   ├── matrix.js          literature review matrix model
+│   │   ├── workspace.js       reading workspace and extraction template
+│   │   ├── exporters.js       dependency-free XLSX and PDF writers
+│   │   ├── reports.js         report/sheet builders
+│   │   ├── libio.js           JSON backup and safe import
+│   │   ├── assistant.js       browser client for the assistant
 │   │   ├── export.js          BibTeX, CSV, citation styles
 │   │   ├── insights.js        dashboard statistics
 │   │   └── useLibrary.js      state with optimistic updates and rollback
@@ -170,22 +205,24 @@ PaperTrail/                    (app folder)
 
 ## ⚠️ Known limitations
 
-- **Citation links depend on provider data.** OpenAlex exposes reference lists broadly; Crossref only when the publisher deposited them. Papers without that data have no verified links.
-- **Gap analysis looks only at your collection.** A missing combination is a prompt to read, not evidence of a gap in the literature.
-- **Metadata can be wrong or incomplete** at the source. PaperTrail shows what the provider returned and never fills gaps. Citation counts differ between providers and change over time.
-- **Citation formatting** produces plain text from available metadata. Italics and edge cases (corporate authors, many editions) still need a manual check.
-- **BibTeX import** supports the common subset (quoted or braced fields, `and`-separated authors); macros and `@string` expansion are not supported.
-- **Author search** relies on OpenAlex's raw author-name filter and Crossref's author query, so common names return noisy results.
-- **Cloud mode** stores the session token in browser storage (standard for single-page apps using Supabase). Email confirmation, password reset flows and rate limits are configured in your Supabase project.
-- **No real-time collaboration, sharing of whole libraries, or offline sync.** Cloud writes require a connection; failed writes are rolled back and reported.
-- Tests cover the logic layer and API/auth client behaviour against mocks. The SQL schema and Row Level Security policies need to be verified against a live Supabase project (see the architecture notes).
+- **Citation links depend on provider data.** OpenAlex exposes reference lists broadly; Crossref only when the publisher deposited them. Papers without that data have no verified links. Shared-author links match normalised names, which are not disambiguated, so they can join different people with the same name.
+- **Gap analysis works on a sample.** The topic explorer analyses up to 120 retrieved works and only their titles, keywords and abstracts, using keyword patterns for methods, populations and places. It misses synonyms and can misread negation. A missing combination is a prompt to verify, never evidence of a gap.
+- **Auto-detected matrix cells are heuristics.** They are always labelled and are meant to be checked or overwritten.
+- **The assistant never sees full papers**, only metadata, abstracts and your notes, and its output is AI-generated. Server-side checks catch invented citations and many fabricated quotations, but cannot prove that every statement is correct. Always verify against the source.
+- **Metadata can be wrong or incomplete** at the source. Citation counts differ between providers and change over time. Open-access status is only available from OpenAlex.
+- **Citation formatting** produces plain text from available metadata. Italics and edge cases still need a manual check.
+- **BibTeX import** supports the common subset; macros and `@string` are not supported. **JSON import** accepts only PaperTrail backups.
+- **Hourly rate limiting** for the assistant is per server instance (serverless instances are ephemeral). For strict limits add a shared store such as Redis.
+- **Cloud mode** keeps the session token in browser storage, standard for single-page apps using Supabase. No real-time collaboration or offline sync; failed cloud writes are rolled back and reported.
+- **Not verified in the authoring environment** (no network access): live OpenAlex/Crossref/Anthropic/Supabase calls, `vite build`, and the SQL against a real database. Tests use mocks and synthetic fixtures; see `docs/ARCHITECTURE.md`.
 
 ## 🛣 Roadmap
 
-- Semantic Scholar and arXiv providers behind the existing metadata service
+- Semantic Scholar and arXiv providers behind the existing metadata service (Semantic Scholar was not added because it needs an API key for reliable rate limits)
+- Full-text analysis of user-supplied PDFs
 - PDF attachments and highlights
 - Shared read-only collections
-- Password reset and magic-link sign-in screens
+- Magic-link sign-in
 - Browser-level end-to-end tests in CI
 
 ## ❓ FAQ

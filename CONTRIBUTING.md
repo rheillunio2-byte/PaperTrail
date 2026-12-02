@@ -78,6 +78,7 @@ src/
 ├── App.jsx            routing, dialogs, wiring
 ├── data/seed.js       clearly labelled SAMPLE records
 ├── lib/               pure logic + services (no React unless named use*.js)
+├── (api/ at the app root: serverless assistant; keep secrets server-side)
 │   ├── metadata/      OpenAlex + Crossref clients and the unified service
 │   ├── repo/          local and Supabase repositories (same interface)
 │   └── …              papers, graph, gaps, export, insights, auth

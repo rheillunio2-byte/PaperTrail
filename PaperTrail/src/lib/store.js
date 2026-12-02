@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
+// localStorage wrapper that never throws (private mode, quota, SSR).
+function read(key, fallback) {
+  try { const v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+}
+export function usePersistent(key, initial) {
+  const [value, setValue] = useState(() => read(key, initial));
+  useEffect(() => { try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ } }, [key, value]);
+  return [value, setValue];
+}
 
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);

@@ -2,16 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CircleHelp, BookmarkPlus, BookmarkCheck, FlaskConical, Search } from 'lucide-react';
 import { analyseGaps, themeCounts, GAP_METHOD, GAP_LIMITATIONS } from '../lib/gaps.js';
+import TopicGaps from '../components/TopicGaps.jsx';
 
-export default function Gaps({ papers, edges, directions, saveDirection, deleteDirection, open, onSearchLiterature }) {
+function CollectionGaps({ papers, edges, directions, saveDirection, deleteDirection, open, onSearchLiterature }) {
   const [theme, setTheme] = useState('all'); const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [min, setMin] = useState(2);
   const themes = useMemo(() => themeCounts(papers, min), [papers, min]);
   const gaps = useMemo(() => analyseGaps(papers, edges, { minSupport: min, theme: theme === 'all' ? null : theme, yearFrom: from ? Number(from) : null, yearTo: to ? Number(to) : null }), [papers, edges, theme, from, to, min]);
   const savedIds = new Set(directions.map((d) => d.id));
   const save = (g) => saveDirection({ id: g.id, a: g.a, b: g.b, question: g.question, explanation: g.explanation, paperIds: [...g.papersA, ...g.papersB].map((p) => p.id), paperTitles: [...g.papersA, ...g.papersB].map((p) => p.title), savedAt: new Date().toISOString(), method: 'Co-occurrence analysis of this collection' });
   return (
-    <div className="page">
-      <header className="page-head"><p className="eyebrow"><span className="rule" />Research frontier</p><h1>Questions worth asking</h1><p className="lede">Combinations of themes that are each well represented in <em>your library</em> but never appear together. Starting points for reading, not conclusions about the field.</p></header>
+    <>
       <aside className="notice" role="note"><FlaskConical size={18} aria-hidden="true" /><p><b>Underexplored in this collection, not proven gaps.</b> A missing combination may simply mean you have not collected those papers yet. Every item below needs a literature search before it is treated as a research gap.</p></aside>
       <div className="graph-filters" role="group" aria-label="Gap filters">
         <label className="select"><span>Theme</span><select value={theme} onChange={(e) => setTheme(e.target.value)}><option value="all">All themes</option>{themes.map((t) => <option key={t.label} value={t.label}>{t.label} ({t.n})</option>)}</select></label>
@@ -50,6 +50,17 @@ export default function Gaps({ papers, edges, directions, saveDirection, deleteD
         <h2 id="method-h"><CircleHelp size={16} aria-hidden="true" /> Method and limitations</h2>
         <div className="two-col"><div><h4>How this is calculated</h4><ol>{GAP_METHOD.map((m) => <li key={m}>{m}</li>)}</ol></div><div><h4>What it cannot tell you</h4><ul className="dots">{GAP_LIMITATIONS.map((m) => <li key={m}>{m}</li>)}</ul></div></div>
       </section>
+    </>
+  );
+}
+
+export default function Gaps(props) {
+  const [tab, setTab] = useState(props.seedTopic ? 'topic' : 'topic');
+  return (
+    <div className="page">
+      <header className="page-head"><p className="eyebrow"><span className="rule" />Research frontier</p><h1>Questions worth asking</h1><p className="lede">Explore what a research topic's literature covers, and where combinations look thin. Starting points for verification, not conclusions about the field.</p></header>
+      <div className="seg" role="tablist" aria-label="Gap explorer modes">{[['topic', 'Explore a topic'], ['collection', 'My collection']].map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>)}</div>
+      {tab === 'topic' ? <TopicGaps service={props.service} directions={props.directions} saveDirection={props.saveDirection} deleteDirection={props.deleteDirection} onReview={props.onReview} initialTopic={props.seedTopic} /> : <CollectionGaps {...props} />}
     </div>
   );
 }

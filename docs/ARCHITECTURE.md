@@ -113,3 +113,35 @@ What the tests do **not** prove: the SQL has not been executed against Postgres,
 - **New provider:** implement `{id, search, byDoi}` returning the normalised shape from `metadata/normalize.js`, add it to the list in `createMetadataService`.
 - **New storage backend:** implement the `repo` interface in `repo/local.js` and pass it to `useLibrary`.
 - **New citation style:** add a formatter to `CITATION_STYLES` in `export.js` that returns `{text, missing}`.
+
+
+---
+
+## 9. PaperTrail 2.0 additions
+
+### New modules (all pure logic with tests unless noted)
+| Module | Role |
+| --- | --- |
+| `metadata/openalex.js`, `crossref.js`, `service.js` | Filters (year, type, field, open access, min citations, journal, author), sorting, aggregate counts (`group_by`), related works. A filter a provider cannot apply is reported in `warnings`. |
+| `literature.js`, `corpus.js` | Lexicon-based detection of methods, populations, places and stated limitations in abstracts; corpus summaries; gap suggestions from pairs that are each common but (almost) never co-occur. |
+| `matrix.js` | Matrix model. Cell priority: your edit, then your workspace extraction, then auto-detection (flagged), then empty. |
+| `workspace.js` | Extraction template, entries with page references, validation and Markdown export. |
+| `exporters.js`, `reports.js` | XLSX (OOXML in a stored ZIP) and PDF (base-14 Times fonts, WinAnsi) writers, verified with openpyxl, pypdf and `pdftotext`. |
+| `libio.js` | JSON backup and import. Imported data is untrusted: coerced, bounded, URL-checked; duplicates by DOI/OpenAlex id/title are skipped, with same-id records recognised as the same record. |
+| `api/_lib/assistant-core.js`, `handler.js`, `node-adapter.js` | The assistant backend (below). |
+
+### Data model additions
+`papers.extra` (volume, issue, pages, open access, type, field, affiliations, language, related ids) and `papers.workspace` (progress, extraction, entries); new `matrices` table; statuses `important` and `archived`. Re-run `supabase/schema.sql` to upgrade a v3 database (it is idempotent). The local repository fills defaults for records written by older versions.
+
+### AI assistant: security and honesty design
+- The system prompt is a constant. Publication text, notes, the question and any draft are **untrusted data**, placed in the user turn inside `<source>`, `<question>` and `<draft>` blocks with `<` and `>` replaced, so they cannot close a block or fake a new one. The model is told never to follow instructions found there.
+- Sources get server-assigned ids (`S1...`) and an evidence level: *abstract*, *reader notes*, *metadata only*. The model is told it has no full text.
+- **The reply is verified, not trusted**: citations to unknown ids are removed; quotations of four or more words that are not found in the supplied text are returned in `unverifiedQuotes` and highlighted in the UI; long uncited passages and metadata-only sources produce warnings.
+- Limits: at most 12 sources, bounded field lengths and total size, 45 s upstream timeout, request body cap. Upstream error text is never returned to the client, and the key never appears in any response.
+- Access: when Supabase is configured the function verifies the bearer token with Supabase before spending the key; in-memory hourly limit per user or IP.
+- What this cannot guarantee: that a cited statement is *faithful* to its source. It guarantees only that cited ids exist and that flagged quotations were not found verbatim. The UI says so.
+
+Run `npm test` for the logic and handler tests. The handler is also exercised over a real local HTTP server in the test suite. A live call to the model provider has **not** been run in the authoring environment.
+
+### Test coverage added in 2.0
+Provider filters and fallback warnings, new normalisation fields, IEEE and volume/issue/pages citations, workspace validation, corpus analysis and gap rules, matrix cell priority and filters, author-link rules, XLSX/ZIP/PDF structure, JSON round trips and hostile input, assistant prompt fencing, verification (including a Unicode regression), handler auth/rate limit/error mapping, password recovery. Browser checks (headless Chromium against the real bundle with mocked providers) covered discovery filters, DOI card, workspace persistence, matrix exports opened with openpyxl and `pdftotext`, analytics, topic gap analysis, the assistant, JSON import and responsive overflow on every route.

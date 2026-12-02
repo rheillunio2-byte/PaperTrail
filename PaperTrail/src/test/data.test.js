@@ -122,7 +122,7 @@ test('cloud repo: load merges collection links; mapping round-trips; demo-only i
 // ---------- schema authorization lint (static; the SQL itself is NOT executed here) ----------
 test('schema: every table enables RLS, has an owner policy on auth.uid(), anon is revoked', () => {
   const sql = readFileSync(new URL('../../supabase/schema.sql', import.meta.url), 'utf8'); const tables = [...sql.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1]);
-  assert.deepEqual(tables.sort(), ['activity', 'collections', 'directions', 'paper_collections', 'papers', 'preferences']);
+  assert.deepEqual(tables.sort(), ['activity', 'collections', 'directions', 'matrices', 'paper_collections', 'papers', 'preferences']);
   for (const t of tables) { assert.match(sql, new RegExp(`alter table public\\.${t}\\s+enable row level security`), `RLS on ${t}`); assert.match(sql, new RegExp(`revoke all on [^;]*public\\.${t}`), `anon revoked on ${t}`); const body = sql.slice(sql.indexOf(`public.${t} (`), sql.indexOf(');', sql.indexOf(`public.${t} (`))); assert.match(body, /user_id\s+uuid (not null|primary key) default auth\.uid\(\)/, `${t}.user_id`); }
   assert.match(sql, /using \(user_id = auth\.uid\(\)\) with check \(user_id = auth\.uid\(\)\)/); assert.doesNotMatch(sql, /to anon|using \(true\)/i);
 });

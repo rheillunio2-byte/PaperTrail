@@ -44,6 +44,31 @@ export function createAuth(cfg, { fetchImpl = globalThis.fetch, storage = global
       const bad = this.validateCredentials({ email, password }); if (bad) throw new ServiceError(bad, { code: 'bad_input' });
       persist(toSession(await call('/token?grant_type=password', { body: { email, password } }))); return session;
     },
+    /** Send a password-reset email. The response is the same whether or not the address has an account (no account enumeration). */
+    async recover(email, redirectTo) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '')) throw new ServiceError('Enter a valid email address.', { code: 'bad_input' });
+      await call(`/recover${redirectTo ? `?redirect_to=${encodeURIComponent(redirectTo)}` : ''}`, { body: { email } });
+      return { sent: true };
+    },
+    /**
+     * Handle the URL hash Supabase appends after an email link (#access_token=...&type=recovery|signup|magiclink).
+     * Returns {type, session} on success, {error} for an error redirect, or null if the hash is not an auth redirect.
+     */
+    async handleRedirect(hash) {
+      const h = String(hash || '').replace(/^#/, ''); if (!/(^|&)(access_token|error)=/.test(h)) return null;
+      const q = new URLSearchParams(h);
+      if (q.get('error')) return { error: q.get('error_description')?.replace(/\+/g, ' ') || 'The link is invalid or has expired. Request a new one.' };
+      const type = q.get('type') || 'signup'; const access = q.get('access_token'); const refresh = q.get('refresh_token');
+      if (!access || !refresh) return { error: 'The link is incomplete. Request a new one.' };
+      let user; try { user = await call('/user', { method: 'GET', token: access }); } catch { return { error: 'The link is invalid or has expired. Request a new one.' }; }
+      persist(toSession({ access_token: access, refresh_token: refresh, expires_in: Number(q.get('expires_in')) || 3600, user }));
+      return { type, session };
+    },
+    async updatePassword(password) {
+      if (!password || password.length < 8) throw new ServiceError('Use a password of at least 8 characters.', { code: 'bad_input' });
+      await call('/user', { method: 'PUT', body: { password }, token: await this.token() });
+      return { updated: true };
+    },
     async signOut() { const t = session?.access_token; persist(null); if (t) { try { await call('/logout', { token: t }); } catch { /* local sign-out already done */ } } },
     /** Returns a valid access token, refreshing it if it expires within 60s. Signs out if refresh fails. */
     async token() {

@@ -7,9 +7,10 @@
 //   keyword  : NOT a citation, only shared keywords (kind === 'related')
 // A citation COUNT never creates an edge: counts say how often a paper is cited, not by which papers.
 
-export const BASIS_LABEL = { verified: 'Verified from provider reference list', manual: 'Entered by you', demo: 'Sample (illustrative)', keyword: 'Shared keywords (not a citation)' };
+export const BASIS_LABEL = { metadata: 'Shared author name (names are not disambiguated; not a citation)', verified: 'Verified from provider reference list', manual: 'Entered by you', demo: 'Sample (illustrative)', keyword: 'Shared keywords (not a citation)' };
 
-export function buildEdges(papers, { includeRelated = true } = {}) {
+const nameKey = (n) => String(n || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+export function buildEdges(papers, { includeRelated = true, includeAuthors = false } = {}) {
   const byOa = new Map(), byDoi = new Map(), byId = new Map();
   papers.forEach((p) => { byId.set(p.id, p); if (p.externalIds?.openalex) byOa.set(p.externalIds.openalex, p); if (p.doi && !p.demo) byDoi.set(p.doi.toLowerCase(), p); });
   const key = (a, b) => `${a}>${b}`;
@@ -33,6 +34,15 @@ export function buildEdges(papers, { includeRelated = true } = {}) {
       if (linked.has(key(papers[i].id, papers[j].id))) continue;
       const shared = [...kwSets[i]].filter((k) => kwSets[j].has(k));
       if (shared.length) edges.push({ from: papers[i].id, to: papers[j].id, kind: 'related', basis: 'keyword', shared });
+    }
+  }
+  if (includeAuthors) {
+    const names = papers.map((p) => new Set((p.authors || []).map(nameKey).filter((n) => { const t = n.split(' '); return t.length >= 2 && t[0].length >= 2 && t[t.length - 1].length >= 2; })));
+    const have = new Set(edges.filter((e) => e.kind === 'cites').flatMap((e) => [key(e.from, e.to), key(e.to, e.from)]));
+    for (let i = 0; i < papers.length; i++) for (let j = i + 1; j < papers.length; j++) {
+      if (have.has(key(papers[i].id, papers[j].id))) continue;
+      const shared = [...names[i]].filter((n) => names[j].has(n));
+      if (shared.length) edges.push({ from: papers[i].id, to: papers[j].id, kind: 'author', basis: 'metadata', shared });
     }
   }
   return edges;
@@ -95,7 +105,7 @@ export function relatedTo(paper, papers, edges) {
   edges.forEach((e) => {
     if (e.from !== paper.id && e.to !== paper.id) return;
     const other = byId.get(e.from === paper.id ? e.to : e.from); if (!other) return;
-    const rel = e.kind === 'cites' ? (e.from === paper.id ? 'Cited by this paper' : 'Cites this paper') : `Shares: ${e.shared.join(', ')}`;
+    const rel = e.kind === 'cites' ? (e.from === paper.id ? 'Cited by this paper' : 'Cites this paper') : e.kind === 'author' ? `Shared author: ${e.shared.join(', ')}` : `Shares: ${e.shared.join(', ')}`;
     out.push({ paper: other, rel, kind: e.kind, basis: e.basis, direction: e.kind === 'cites' ? (e.from === paper.id ? 'out' : 'in') : null });
   });
   return out.sort((a, b) => (a.kind === 'cites' ? 0 : 1) - (b.kind === 'cites' ? 0 : 1));
@@ -103,18 +113,19 @@ export function relatedTo(paper, papers, edges) {
 
 /** Direct neighbours of a paper, split by citation direction. */
 export function neighbours(id, edges) {
-  const out = new Set(), inn = new Set(), rel = new Set();
+  const out = new Set(), inn = new Set(), rel = new Set(), auth = new Set();
   edges.forEach((e) => {
-    if (e.kind === 'cites') { if (e.from === id) out.add(e.to); if (e.to === id) inn.add(e.from); } else if (e.from === id) rel.add(e.to); else if (e.to === id) rel.add(e.from);
+    if (e.kind === 'cites') { if (e.from === id) out.add(e.to); if (e.to === id) inn.add(e.from); }
+    else { const set = e.kind === 'author' ? auth : rel; if (e.from === id) set.add(e.to); else if (e.to === id) set.add(e.from); }
   });
-  return { references: [...out], citedBy: [...inn], related: [...rel] };
+  return { references: [...out], citedBy: [...inn], related: [...rel], sharedAuthors: [...auth] };
 }
 
 /** Subset of the graph. opts: {bases:Set|null, topic, yearFrom, yearTo, showRelated, ids:Set|null}. Edges are kept only when both ends survive. */
-export function filterGraph(papers, edges, { bases = null, topic = 'all', yearFrom = null, yearTo = null, showRelated = true, hideIsolated = false } = {}) {
+export function filterGraph(papers, edges, { bases = null, topic = 'all', yearFrom = null, yearTo = null, showRelated = true, showAuthors = true, hideIsolated = false } = {}) {
   let ps = papers.filter((p) => (topic === 'all' || p.topic === topic) && (yearFrom == null || (p.year ?? 0) >= yearFrom) && (yearTo == null || (p.year ?? 1e9) <= yearTo));
   const ids = new Set(ps.map((p) => p.id));
-  const es = edges.filter((e) => ids.has(e.from) && ids.has(e.to) && (e.kind === 'related' ? showRelated : (!bases || bases.has(e.basis))));
+  const es = edges.filter((e) => ids.has(e.from) && ids.has(e.to) && (e.kind === 'related' ? showRelated : e.kind === 'author' ? showAuthors : (!bases || bases.has(e.basis))));
   if (hideIsolated) { const used = new Set(es.flatMap((e) => [e.from, e.to])); ps = ps.filter((p) => used.has(p.id)); }
   return { papers: ps, edges: es };
 }
@@ -132,7 +143,7 @@ export function networkStats(papers, edges) {
   const byBasis = cit.reduce((a, e) => ({ ...a, [e.basis]: (a[e.basis] || 0) + 1 }), {});
   const top = [...inDeg.entries()].filter(([, d]) => d > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, d]) => ({ id, inDegree: d }));
   return {
-    papers: n, citationLinks: cit.length, byBasis, keywordLinks: edges.length - cit.length,
+    papers: n, citationLinks: cit.length, byBasis, keywordLinks: edges.filter((e) => e.kind === 'related').length, authorLinks: edges.filter((e) => e.kind === 'author').length,
     density: n > 1 ? cit.length / (n * (n - 1)) : 0, components: n ? comps.size : 0,
     isolated: papers.filter((p) => !inDeg.get(p.id) && !outDeg.get(p.id)).length, mostCitedInCollection: top,
   };

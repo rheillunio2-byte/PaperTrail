@@ -9,7 +9,8 @@ import { authorLine } from './PaperCard.jsx';
 const W = 900, H = 520;
 const radius = (p) => 16 + Math.sqrt(Math.min(p.citations || 0, 5000)) * 1.7;
 
-export default function CitationMap({ papers, edges, selectedId, onSelect, onOpen, preview = false }) {
+const edgeLabel = (e, byId) => { const a = byId.get(e.from)?.title || '', b = byId.get(e.to)?.title || ''; return e.kind === 'cites' ? `${a} cites ${b} (${BASIS_LABEL[e.basis]})` : e.kind === 'author' ? `${a} and ${b} share the author name ${e.shared.join(', ')} (names are not disambiguated; not a citation)` : `${a} and ${b} share keywords: ${e.shared.join(', ')} (not a citation)`; };
+export default function CitationMap({ papers, edges, selectedId, onSelect, onOpen, preview = false, highlightIds = null }) {
   const rm = useReducedMotion();
   const pos = useMemo(() => layout(papers, edges, W, H), [papers, edges]);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
@@ -70,13 +71,14 @@ export default function CitationMap({ papers, edges, selectedId, onSelect, onOpe
               const x1 = a.x + (dx / d) * ra, y1 = a.y + (dy / d) * ra, x2 = b.x - (dx / d) * (rb + (e.kind === 'cites' ? 5 : 0)), y2 = b.y - (dy / d) * (rb + (e.kind === 'cites' ? 5 : 0));
               const mx = (x1 + x2) / 2 - dy * 0.08, my = (y1 + y2) / 2 + dx * 0.08;
               const on = active != null && (e.from === active || e.to === active);
-              return <motion.path key={`${e.from}-${e.to}-${e.kind}`} d={`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`} fill="none" className={`map-edge ${e.kind} b-${e.basis} ${on ? 'on' : active != null ? 'dim' : ''}`} markerEnd={e.kind === 'cites' ? 'url(#arrow)' : undefined} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: dur, delay: rm || many ? 0 : 0.15 + i * 0.05 }} />;
+              return <motion.path key={`${e.from}-${e.to}-${e.kind}`} d={`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`} fill="none" className={`map-edge ${e.kind} b-${e.basis} ${on ? 'on' : active != null ? 'dim' : ''}`} markerEnd={e.kind === 'cites' ? 'url(#arrow)' : undefined} aria-label={edgeLabel(e, byId)} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: dur, delay: rm || many ? 0 : 0.15 + i * 0.05 }} />;
             })}
             {papers.map((p, i) => {
               const q = pos.get(p.id), r = radius(p), col = (CLUSTERS[p.color] || CLUSTERS.sage).color;
-              const dim = active != null && p.id !== active && !neighbours.has(p.id);
+              const searching = highlightIds && highlightIds.size > 0; const hit = searching && highlightIds.has(p.id);
+              const dim = searching ? !hit && p.id !== active : active != null && p.id !== active && !neighbours.has(p.id);
               return (
-                <motion.g key={p.id} className={`map-node ${p.id === selectedId ? 'selected' : ''} ${dim ? 'dim' : ''}`} tabIndex={preview ? -1 : 0} role="button" aria-label={`${p.title}, ${p.year ?? 'year unknown'}. ${p.citationInfo ? `${p.citations} citations according to ${p.citationInfo.source}.` : 'No provider citation count.'}`} aria-pressed={p.id === selectedId}
+                <motion.g key={p.id} className={`map-node ${p.id === selectedId ? 'selected' : ''} ${dim ? 'dim' : ''} ${hit ? 'hit' : ''}`} tabIndex={preview ? -1 : 0} role="button" aria-label={`${p.title}, ${p.year ?? 'year unknown'}. ${p.citationInfo ? `${p.citations} citations according to ${p.citationInfo.source}.` : 'No provider citation count.'}`} aria-pressed={p.id === selectedId}
                   initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: rm || many ? 0 : i * 0.06, duration: rm || many ? 0 : 0.4 }} style={{ transformOrigin: `${q.x}px ${q.y}px`, transformBox: 'view-box' }}
                   onClick={() => onSelect(p.id)} onDoubleClick={() => onOpen?.(p)} onKeyDown={(e) => onKeyNode(e, p)} onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.id)} onBlur={() => setHover(null)}>
                   <circle cx={q.x} cy={q.y} r={r + 9} className="node-halo" fill={col} />
@@ -103,10 +105,13 @@ export default function CitationMap({ papers, edges, selectedId, onSelect, onOpe
             <>
               <span className="topic-tag" style={{ '--accent': (CLUSTERS[activePaper.color] || CLUSTERS.sage).color }}><i />{activePaper.topic}</span>
               <h3>{activePaper.title}</h3>
-              <p className="muted small">{authorLine(activePaper)} · {activePaper.year}</p>
-              <p className="map-stat"><b>{nb.references.length}</b> referenced in collection · <b>{nb.citedBy.length}</b> cited by collection{nb.related.length ? <> · <b>{nb.related.length}</b> keyword-related</> : null}</p>
-              {[['References (this paper cites)', nb.references], ['Cited by (in your collection)', nb.citedBy]].map(([label, ids]) => ids.length > 0 && (
-                <div key={label} className="nb-group"><h4>{label}</h4><ul>{ids.map((id) => { const q = byId.get(id); const e = edges.find((x) => x.kind === 'cites' && (x.from === id || x.to === id) && (x.from === activePaper.id || x.to === activePaper.id)); return q && <li key={id}><button type="button" onClick={() => onSelect(id)}>{q.title}</button><small>{BASIS_LABEL[e?.basis]}</small></li>; })}</ul></div>
+              <p className="muted small">{authorLine(activePaper)} · {activePaper.year ?? 'n.d.'}</p>
+              <dl className="panel-facts"><div><dt>DOI</dt><dd className="mono">{activePaper.doi || 'Not provided'}</dd></div><div><dt>Citations</dt><dd>{activePaper.citationInfo ? `${activePaper.citations.toLocaleString()} (${activePaper.citationInfo.source}, ${activePaper.citationInfo.retrievedAt?.slice(0, 10)})` : activePaper.demo ? 'Sample value, not real' : 'Not available'}</dd></div></dl>
+              {activePaper.abstract && !activePaper.demo ? <p className="abstract-preview">{activePaper.abstract.length > 260 ? `${activePaper.abstract.slice(0, 260).trim()}…` : activePaper.abstract}</p> : <p className="muted small">No abstract stored.</p>}
+              {(activePaper.doi && !activePaper.demo) || (activePaper.url && !activePaper.demo) ? <a className="link-btn" href={activePaper.doi ? `https://doi.org/${activePaper.doi}` : activePaper.url} target="_blank" rel="noopener noreferrer">Source link ↗</a> : null}
+              <p className="map-stat"><b>{nb.references.length}</b> referenced in collection · <b>{nb.citedBy.length}</b> cited by collection{nb.related.length ? <> · <b>{nb.related.length}</b> keyword-related</> : null}{nb.sharedAuthors.length ? <> · <b>{nb.sharedAuthors.length}</b> sharing an author name</> : null}</p>
+              {[['References (this paper cites)', nb.references], ['Cited by (in your collection)', nb.citedBy], ['Shares an author name (not a citation)', nb.sharedAuthors], ['Related by keywords (not a citation)', nb.related]].map(([label, ids]) => ids.length > 0 && (
+                <div key={label} className="nb-group"><h4>{label}</h4><ul>{ids.map((id) => { const q = byId.get(id); const e = edges.find((x) => (x.from === id || x.to === id) && (x.from === activePaper.id || x.to === activePaper.id)); return q && <li key={id}><button type="button" onClick={() => onSelect(id)}>{q.title}</button><small>{BASIS_LABEL[e?.basis] || ''}</small></li>; })}</ul></div>
               ))}
               <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpen(activePaper)}>Open paper <ArrowUpRight size={14} /></button>
             </>
@@ -118,7 +123,8 @@ export default function CitationMap({ papers, edges, selectedId, onSelect, onOpe
               <li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H24" stroke="#1f4d3a" strokeWidth="2.4" /><path d="M24 1L30 5L24 9z" fill="#1f4d3a" /></svg>Verified citation (provider reference list)</li>
               <li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#b95c35" strokeWidth="2" strokeDasharray="8 3" /></svg>Citation entered by you</li>
               <li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#8a8472" strokeWidth="2" strokeDasharray="2 2" /></svg>Sample citation (illustrative)</li>
-              <li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#a8a08a" strokeWidth="2" strokeDasharray="3 4" /></svg>Shared keywords</li>
+              <li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#a8a08a" strokeWidth="2" strokeDasharray="3 4" /></svg>Shared keywords (not a citation)</li>
+              <li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H30" stroke="#4f7686" strokeWidth="2" strokeDasharray="1 4" strokeLinecap="round" /></svg>Shared author name (not a citation)</li>
               <li className="muted">Node size reflects the provider citation count (a count, not a set of links). The number inside is the publication year (last two digits).</li>
             </ul>
           </div>

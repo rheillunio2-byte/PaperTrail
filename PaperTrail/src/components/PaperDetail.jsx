@@ -11,7 +11,7 @@ import ExplorePanel from './ExplorePanel.jsx';
 const when = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 const PROVIDER = { openalex: 'OpenAlex', crossref: 'Crossref' };
 
-export default function PaperDetail({ paper: p, papers, edges, collections, prefs, service, onClose, onOpenPaper, onUpdate, onEdit, onDelete, onReview, onStyle, notify }) {
+export default function PaperDetail({ paper: p, papers, edges, collections, prefs, service, onClose, onOpenPaper, onUpdate, onEdit, onDelete, onReview, onStyle, onWorkspace, onAssistant, notify }) {
   const c = CLUSTERS[p.color] || CLUSTERS.sage;
   const related = useMemo(() => relatedTo(p, papers, edges), [p, papers, edges]);
   const [notes, setNotes] = useState(p.notes || ''); const [tags, setTags] = useState((p.tags || []).join(', '));
@@ -35,6 +35,8 @@ export default function PaperDetail({ paper: p, papers, edges, collections, pref
           <div><dt>Publication</dt><dd>{p.journal || 'Not specified'}</dd></div>
           <div><dt>Year</dt><dd>{p.year ?? 'Not specified'}</dd></div>
           <div><dt>Publisher</dt><dd>{p.publisher || 'Not specified'}</dd></div>
+          <div><dt>Volume / issue / pages</dt><dd>{[p.volume && `vol. ${p.volume}`, p.issue && `no. ${p.issue}`, p.pages && `pp. ${p.pages}`].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
+          <div><dt>Open access</dt><dd>{p.openAccess ? (p.openAccess.isOa ? `Open${p.openAccess.status ? ` (${p.openAccess.status})` : ''}` : 'Not open access') : 'Not stated by the source'}{p.openAccess?.isOa && p.openAccess.url && <> · <a href={p.openAccess.url} target="_blank" rel="noopener noreferrer">free version</a></>}</dd></div>
           <div><dt>DOI</dt><dd className="mono">{p.doi || 'Not provided'}{p.demo && p.doi ? ' (sample, not a live DOI)' : ''}</dd></div>
           <div className="wide-fact"><dt>External citation count</dt><dd><CitationCount paper={p} /></dd></div>
         </dl>
@@ -61,7 +63,7 @@ export default function PaperDetail({ paper: p, papers, edges, collections, pref
           <p className="muted small">{out} paper{out === 1 ? '' : 's'} referenced here · {inn} paper{inn === 1 ? '' : 's'} referencing this one</p>
           {related.length === 0 ? <p className="muted small">No links yet. Verified links appear automatically when provider reference lists connect papers in your library.</p> : (
             <ul className="related">{related.map(({ paper: r, rel, kind, basis }) => (
-              <li key={r.id}><button type="button" onClick={() => onOpenPaper(r)}><span className={`rel-kind ${kind}`}><Link2 size={13} /></span><span className="rel-title">{r.title}</span><em>{rel} · {BASIS_LABEL[basis]}</em><ArrowUpRight size={14} /></button></li>
+              <li key={`${r.id}-${kind}-${basis}`}><button type="button" onClick={() => onOpenPaper(r)}><span className={`rel-kind ${kind}`}><Link2 size={13} /></span><span className="rel-title">{r.title}</span><em>{rel} · {BASIS_LABEL[basis]}</em><ArrowUpRight size={14} /></button></li>
             ))}</ul>
           )}
         </section>
@@ -78,8 +80,10 @@ export default function PaperDetail({ paper: p, papers, edges, collections, pref
         </section>
 
         <div className="modal-actions">
-          <span className="saver"><BookmarkButton saved={p.saved} onToggle={() => onUpdate((x) => ({ ...x, saved: !x.saved }))} label={p.title} /><span>{p.saved ? 'On your reading shelf' : 'Save to reading shelf'}</span></span>
+          <span className="saver"><BookmarkButton saved={p.saved} onToggle={() => onUpdate((x) => ({ ...x, saved: !x.saved }))} label={p.title} /><span>{p.saved ? 'In your favorites' : 'Add to favorites'}</span></span>
           <span className="spacer" />
+          <button type="button" className="btn btn-ghost" onClick={() => onWorkspace(p)}>Reading workspace</button>
+          {!p.demo && <button type="button" className="btn btn-ghost" onClick={() => onAssistant(p)}>Ask assistant</button>}
           <button type="button" className="btn btn-ghost" onClick={onEdit}><Pencil size={15} />Edit</button>
           <button type="button" className="btn btn-ghost btn-danger-ghost" onClick={onDelete}><Trash2 size={15} />Delete</button>
           {link && <button type="button" className="btn btn-ghost" onClick={() => copy(link, 'Link copied')}><Copy size={15} />Copy link</button>}

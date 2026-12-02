@@ -24,7 +24,7 @@ export function toBibtex(papers) {
   const used = new Set();
   return papers.map((p) => {
     const f = [['title', `{${bibEscape(p.title)}}`], p.authors?.length ? ['author', `{${p.authors.map((a) => { const { given, family } = parseAuthor(a); return given ? `${bibEscape(family)}, ${bibEscape(given)}` : bibEscape(family); }).join(' and ')}}`] : null,
-      p.year ? ['year', `{${p.year}}`] : null, p.journal ? ['journal', `{${bibEscape(p.journal)}}`] : null, p.publisher ? ['publisher', `{${bibEscape(p.publisher)}}`] : null,
+      p.year ? ['year', `{${p.year}}`] : null, p.journal ? ['journal', `{${bibEscape(p.journal)}}`] : null, p.volume ? ['volume', `{${bibEscape(p.volume)}}`] : null, p.issue ? ['number', `{${bibEscape(p.issue)}}`] : null, p.pages ? ['pages', `{${bibEscape(p.pages.replace('–', '--'))}}`] : null, p.publisher ? ['publisher', `{${bibEscape(p.publisher)}}`] : null,
       p.doi ? ['doi', `{${p.doi}}`] : null, p.url ? ['url', `{${p.url}}`] : null, p.keywords?.length ? ['keywords', `{${bibEscape(p.keywords.join(', '))}}`] : null, p.abstract ? ['abstract', `{${bibEscape(p.abstract)}}`] : null].filter(Boolean);
     return `@${p.journal ? 'article' : 'misc'}{${bibKey(p, used)},\n${f.map(([k, v]) => `  ${k} = ${v}`).join(',\n')}\n}`;
   }).join('\n\n') + (papers.length ? '\n' : '');
@@ -51,16 +51,16 @@ export function parseBibtex(text) {
     if (!fields.title) { skipped++; continue; }
     const authors = fields.author ? fields.author.split(/\s+and\s+/i).map((a) => { const { given, family } = parseAuthor(a); return [given, family].filter(Boolean).join(' '); }).filter(Boolean) : [];
     const yr = parseInt(fields.year, 10);
-    entries.push({ title: fields.title, authors, year: Number.isInteger(yr) ? yr : '', journal: fields.journal || fields.booktitle || '', publisher: fields.publisher || '', doi: fields.doi && isValidDoi(fields.doi) ? normalizeDoi(fields.doi) : '', url: fields.url || '', keywords: splitList(fields.keywords || ''), abstract: fields.abstract || '' });
+    entries.push({ title: fields.title, authors, year: Number.isInteger(yr) ? yr : '', journal: fields.journal || fields.booktitle || '', volume: fields.volume || '', issue: fields.number || '', pages: (fields.pages || '').replace(/--+/g, '–'), publisher: fields.publisher || '', doi: fields.doi && isValidDoi(fields.doi) ? normalizeDoi(fields.doi) : '', url: fields.url || '', keywords: splitList(fields.keywords || ''), abstract: fields.abstract || '' });
   }
   return { entries, skipped };
 }
 
 // ---------- CSV ----------
-export const CSV_COLUMNS = ['title', 'authors', 'year', 'journal', 'publisher', 'doi', 'topic', 'keywords', 'tags', 'status', 'citations', 'citation_source', 'citations_retrieved', 'metadata_source', 'url', 'notes'];
+export const CSV_COLUMNS = ['title', 'authors', 'year', 'journal', 'volume', 'issue', 'pages', 'publisher', 'doi', 'open_access', 'topic', 'keywords', 'tags', 'status', 'citations', 'citation_source', 'citations_retrieved', 'metadata_source', 'url', 'notes'];
 const csvCell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; /* neutralise spreadsheet formula injection */ return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export function toCsv(papers) {
-  const rows = papers.map((p) => [p.title, (p.authors || []).join('; '), p.year ?? '', p.journal, p.publisher, p.doi, p.topic, (p.keywords || []).join('; '), (p.tags || []).join('; '), p.status, p.citationInfo ? p.citations : '', p.citationInfo?.source || '', p.citationInfo?.retrievedAt || '', p.source?.provider || p.origin, p.url, p.notes]);
+  const rows = papers.map((p) => [p.title, (p.authors || []).join('; '), p.year ?? '', p.journal, p.volume || '', p.issue || '', p.pages || '', p.publisher, p.doi, p.openAccess ? (p.openAccess.isOa ? `open (${p.openAccess.status || 'status unknown'})` : 'closed') : '', p.topic, (p.keywords || []).join('; '), (p.tags || []).join('; '), p.status, p.citationInfo ? p.citations : '', p.citationInfo?.source || '', p.citationInfo?.retrievedAt || '', p.source?.provider || p.origin, p.url, p.notes]);
   return `${[CSV_COLUMNS, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 
@@ -74,11 +74,15 @@ function parts(p) {
 const ensureDot = (s) => (/[.?!]$/.test(s) ? s : `${s}.`);
 const doiTail = (p) => (p.doi ? ` https://doi.org/${normalizeDoi(p.doi)}` : '');
 
+const vi = (p, tpl) => { const v = (p.volume || '').trim(), i = (p.issue || '').trim(); if (!v && !i) return ''; return tpl(v, i); };
+const pg = (p) => (p.pages || '').trim();
 export function formatApa(p) {
   const { missing, authors } = parts(p);
   const names = authors.map((a) => (a.given ? `${a.family}, ${initials(a.given)}` : a.family));
   const list = names.length === 0 ? '' : names.length === 1 ? names[0] : names.length <= 20 ? `${names.slice(0, -1).join(', ')}, & ${names[names.length - 1]}` : `${names.slice(0, 19).join(', ')}, … ${names[names.length - 1]}`;
-  const text = `${list ? ensureDot(list) : MISSING} (${p.year || 'n.d.'}). ${ensureDot(p.title)} ${p.journal ? `${p.journal}.` : MISSING + '.'}${doiTail(p)}`.replace(/\s+\./g, '.').trim();
+  const src = [p.journal || null, vi(p, (v, i) => `${v}${i ? `(${i})` : ''}`) || null, pg(p) || null].filter(Boolean);
+  const srcText = src.length ? `${src.join(', ')}.` : `${MISSING}.`;
+  const text = `${list ? ensureDot(list) : MISSING} (${p.year || 'n.d.'}). ${ensureDot(p.title)} ${p.journal ? srcText : MISSING + '.'}${doiTail(p)}`.replace(/\s+\./g, '.').trim();
   return { text, missing };
 }
 export function formatMla(p) {
@@ -86,16 +90,24 @@ export function formatMla(p) {
   if (authors.length === 1) a = authors[0].given ? `${authors[0].family}, ${authors[0].given}` : authors[0].family;
   else if (authors.length === 2) a = `${authors[0].family}, ${authors[0].given}, and ${authors[1].given} ${authors[1].family}`;
   else if (authors.length > 2) a = `${authors[0].family}, ${authors[0].given}, et al`;
-  const text = `${a ? ensureDot(a) : MISSING + '.'} “${ensureDot(p.title)}” ${p.journal ? `${p.journal}, ` : ''}${p.year ? `${p.year}` : 'n.d.'}${p.doi ? `, https://doi.org/${normalizeDoi(p.doi)}` : ''}.`.replace(/\.\./g, '.');
-  return { text, missing };
+  const bits = [p.journal || null, p.volume ? `vol. ${p.volume}` : null, p.issue ? `no. ${p.issue}` : null, p.year ? `${p.year}` : 'n.d.', pg(p) ? `pp. ${pg(p)}` : null, p.doi ? `https://doi.org/${normalizeDoi(p.doi)}` : null].filter(Boolean);
+  return { text: `${a ? ensureDot(a) : MISSING + '.'} “${ensureDot(p.title)}” ${bits.join(', ')}.`.replace(/\.\./g, '.'), missing };
 }
 export function formatChicago(p) {
   const { missing, authors } = parts(p); const n = authors.map((a, i) => (i === 0 ? (a.given ? `${a.family}, ${a.given}` : a.family) : [a.given, a.family].filter(Boolean).join(' ')));
   const list = n.length === 0 ? '' : n.length === 1 ? n[0] : n.length <= 10 ? `${n.slice(0, -1).join(', ')}, and ${n[n.length - 1]}` : `${n.slice(0, 7).join(', ')}, et al`;
-  const text = `${list ? ensureDot(list) : MISSING + '.'} ${p.year || 'n.d.'}. “${ensureDot(p.title)}” ${p.journal ? `${p.journal}.` : MISSING + '.'}${doiTail(p)}`.replace(/\.\./g, '.').trim();
-  return { text, missing };
+  const vol = p.volume ? ` ${p.volume}${p.issue ? ` (${p.issue})` : ''}` : '';
+  const src = p.journal ? `${p.journal}${vol}${pg(p) ? `: ${pg(p)}` : ''}.` : `${MISSING}.`;
+  return { text: `${list ? ensureDot(list) : MISSING + '.'} ${p.year || 'n.d.'}. “${ensureDot(p.title)}” ${src}${doiTail(p)}`.replace(/\.\./g, '.').trim(), missing };
 }
-export const CITATION_STYLES = { apa: ['APA 7th', formatApa], mla: ['MLA 9th', formatMla], chicago: ['Chicago (author-date)', formatChicago] };
+export function formatIeee(p) {
+  const { missing, authors } = parts(p);
+  const names = authors.map((a) => (a.given ? `${initials(a.given)} ${a.family}` : a.family));
+  const list = names.length === 0 ? '' : names.length > 6 ? `${names[0]} et al.` : names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+  const bits = [p.journal || null, p.volume ? `vol. ${p.volume}` : null, p.issue ? `no. ${p.issue}` : null, pg(p) ? `pp. ${pg(p)}` : null, p.year ? `${p.year}` : 'n.d.', p.doi ? `doi: ${normalizeDoi(p.doi)}` : null].filter(Boolean);
+  return { text: `${list || MISSING}, “${p.title},” ${bits.join(', ')}.`, missing };
+}
+export const CITATION_STYLES = { apa: ['APA 7th', formatApa], mla: ['MLA 9th', formatMla], chicago: ['Chicago (author-date)', formatChicago], ieee: ['IEEE', formatIeee] };
 export const formatCitation = (p, style = 'apa') => (CITATION_STYLES[style] || CITATION_STYLES.apa)[1](p);
 
 // ---------- browser download (UI only; not used by tests) ----------

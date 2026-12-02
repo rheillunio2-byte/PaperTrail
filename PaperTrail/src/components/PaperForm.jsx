@@ -5,11 +5,11 @@ import { validatePaperInput, createManualPaper, findDuplicates } from '../lib/pa
 import { parseBibtex } from '../lib/export.js';
 import { userMessage } from '../lib/errors.js';
 
-const toForm = (p) => (p ? { title: p.title, authors: (p.authors || []).join('; '), year: p.year ?? '', journal: p.journal, publisher: p.publisher || '', doi: p.doi || '', topic: p.topic === 'Uncategorised' ? '' : p.topic, keywords: (p.keywords || []).join(', '), tags: (p.tags || []).join(', '), url: p.url || '', abstract: p.abstract || '' } : { title: '', authors: '', year: '', journal: '', publisher: '', doi: '', topic: '', keywords: '', tags: '', url: '', abstract: '' });
+const toForm = (p) => (p ? { title: p.title, authors: (p.authors || []).join('; '), year: p.year ?? '', journal: p.journal, volume: p.volume || '', issue: p.issue || '', pages: p.pages || '', publisher: p.publisher || '', doi: p.doi || '', topic: p.topic === 'Uncategorised' ? '' : p.topic, keywords: (p.keywords || []).join(', '), tags: (p.tags || []).join(', '), url: p.url || '', abstract: p.abstract || '' } : { title: '', authors: '', year: '', journal: '', volume: '', issue: '', pages: '', publisher: '', doi: '', topic: '', keywords: '', tags: '', url: '', abstract: '' });
 
-export default function PaperForm({ papers, paper, service, onClose, onSave, onReviewImport, onImportMany, onOpenExisting }) {
+export default function PaperForm({ initialTab = 'manual', papers, paper, service, onClose, onSave, onReviewImport, onImportMany, onOpenExisting }) {
   const editing = !!paper;
-  const [tab, setTab] = useState('manual');
+  const [tab, setTab] = useState(initialTab);
   const [f, setF] = useState(() => toForm(paper));
   const [cites, setCites] = useState(paper?.cites || []);
   const [errs, setErrs] = useState({}); const [dupes, setDupes] = useState(null); const [busy, setBusy] = useState(false);
@@ -38,6 +38,7 @@ export default function PaperForm({ papers, paper, service, onClose, onSave, onR
           <label className="field">Title<input value={f.title} onChange={set('title')} placeholder="Full paper title" required {...inv('title')} />{err('title')}</label>
           <label className="field">Authors <span className="hint">separate with commas or semicolons</span><input value={f.authors} onChange={set('authors')} placeholder="Ada Lovelace; Alan Turing" /></label>
           <div className="field-row"><label className="field">Journal or source<input value={f.journal} onChange={set('journal')} /></label><label className="field narrow">Year<input inputMode="numeric" value={f.year} onChange={set('year')} {...inv('year')} />{err('year')}</label></div>
+          <div className="field-row"><label className="field narrow">Volume<input value={f.volume} onChange={set('volume')} /></label><label className="field narrow">Issue<input value={f.issue} onChange={set('issue')} /></label><label className="field narrow">Pages<input value={f.pages} onChange={set('pages')} placeholder="45–60" /></label></div>
           <div className="field-row"><label className="field">DOI<input value={f.doi} onChange={set('doi')} placeholder="10.xxxx/xxxxx" {...inv('doi')} />{err('doi')}</label><label className="field">Topic<input value={f.topic} onChange={set('topic')} placeholder="e.g. Student wellbeing" /></label></div>
           <div className="field-row"><label className="field">Keywords <span className="hint">comma separated</span><input value={f.keywords} onChange={set('keywords')} /></label><label className="field">Your tags <span className="hint">comma separated</span><input value={f.tags} onChange={set('tags')} /></label></div>
           <label className="field">Link <span className="hint">optional</span><input type="url" value={f.url} onChange={set('url')} placeholder="https://" {...inv('url')} />{err('url')}</label>

@@ -1,41 +1,38 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ArrowUpRight, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Star } from 'lucide-react';
 import { EmptyState } from '../components/ui.jsx';
-import { authorLine, STATUSES } from '../lib/papers.js';
+import Workspace from '../components/Workspace.jsx';
+import { authorLine } from '../lib/papers.js';
 
-export default function Shelf({ papers, setStatus, unsave, clear, open, go }) {
-  const [filter, setFilter] = useState('all');
-  const shelf = papers.filter((p) => p.saved);
-  const count = (s) => shelf.filter((p) => p.status === s).length;
-  const list = shelf.filter((p) => filter === 'all' || p.status === filter);
-  const done = shelf.length ? Math.round((count('completed') / shelf.length) * 100) : 0;
+const TABS = [['reading', 'Reading', (p) => p.status === 'reading'], ['favorites', 'Favorites', (p) => p.saved], ['to-read', 'To read', (p) => p.status === 'to-read'], ['important', 'Important', (p) => p.status === 'important'], ['completed', 'Completed', (p) => p.status === 'completed'], ['archived', 'Archived', (p) => p.status === 'archived'], ['all', 'All', (p) => p.status !== 'archived']];
+
+export default function Shelf({ papers, toggleSave, open, updatePaper, notify, go, focusId }) {
+  const counts = useMemo(() => Object.fromEntries(TABS.map(([id, , f]) => [id, papers.filter(f).length])), [papers]);
+  const [tab, setTab] = useState(() => (counts.reading ? 'reading' : counts.favorites ? 'favorites' : 'all')); const [sel, setSel] = useState(focusId || null);
+  const list = papers.filter(TABS.find(([id]) => id === tab)[2]); const current = papers.find((p) => p.id === sel) || null;
+  useEffect(() => { if (focusId) setSel(focusId); }, [focusId]);
   return (
     <div className="page">
-      <header className="page-head"><p className="eyebrow"><span className="rule" />Focused reading</p><h1>Reading shelf</h1><p className="lede">Bookmarked papers and where you are with each one.</p></header>
-      {shelf.length ? (
+      <header className="page-head"><p className="eyebrow"><span className="rule" />Focused reading</p><h1>Reading workspace</h1><p className="lede">Track what you are reading, extract the key details and keep your own highlights with page references.</p></header>
+      {papers.length === 0 ? <EmptyState image="empty-shelf.svg" title="Nothing to read yet" action={<button type="button" className="btn btn-primary" onClick={() => go('library')}>Open the library</button>}>Add papers to your library, then set a reading status to see them here.</EmptyState> : (
         <>
-          <div className="progress-card" role="group" aria-label="Reading progress">
-            <div className="progress-bar" role="img" aria-label={`${done}% of shelf completed`}><i style={{ width: `${done}%` }} /></div>
-            <p className="small muted">{count('completed')} of {shelf.length} completed · {count('reading')} reading · {count('to-read')} to read · {count('none')} without a status</p>
-          </div>
-          <div className="chip-filter" role="group" aria-label="Filter by reading status"><button type="button" className={filter === 'all' ? 'on' : ''} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All ({shelf.length})</button>{STATUSES.map(([id, l]) => <button type="button" key={id} className={filter === id ? 'on' : ''} aria-pressed={filter === id} onClick={() => setFilter(id)}>{l} ({count(id)})</button>)}</div>
-          <div className="results-line"><span>{list.length} shown</span><button type="button" className="link-btn" onClick={clear}><Trash2 size={14} />Clear shelf</button></div>
-          <ul className="shelf-list">
-            <AnimatePresence initial={false}>
+          <div className="chip-filter" role="group" aria-label="Reading list">{TABS.map(([id, l]) => <button type="button" key={id} className={tab === id ? 'on' : ''} aria-pressed={tab === id} onClick={() => setTab(id)}>{l} ({counts[id]})</button>)}</div>
+          <div className="reading-layout">
+            <ul className="reading-list" aria-label="Papers">
+              {list.length === 0 && <li className="muted small">Nothing in this list.</li>}
               {list.map((p) => (
-                <motion.li key={p.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
-                  <div className="shelf-year">{p.year ?? 'n.d.'}</div>
-                  <div className="shelf-main"><button type="button" className="title-btn" onClick={() => open(p)}>{p.title}</button><p>{authorLine(p)} · {p.journal || 'Publication not specified'}</p></div>
-                  <label className="select compact"><span className="sr-only">Reading status for {p.title}</span><select value={p.status} onChange={(e) => setStatus(p.id, e.target.value)}>{STATUSES.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label>
-                  <span className="row-actions"><button type="button" className="link-btn" onClick={() => open(p)} aria-label={`Open ${p.title}`}>Open <ArrowUpRight size={14} /></button>
-                    <button type="button" className="icon-btn" onClick={() => unsave(p.id)} aria-label={`Remove from shelf: ${p.title}`}><X size={17} /></button></span>
-                </motion.li>
+                <li key={p.id} className={sel === p.id ? 'is-active' : ''}>
+                  <button type="button" className="reading-item" onClick={() => setSel(p.id)} aria-current={sel === p.id}><b>{p.title}</b><small>{authorLine(p)} · {p.year ?? 'n.d.'}</small>
+                    <span className="mini-progress" aria-hidden="true"><i style={{ width: `${p.workspace.progress}%` }} /></span></button>
+                  <span className="row-actions"><button type="button" className={`icon-btn ${p.saved ? 'is-signed' : ''}`} aria-pressed={p.saved} aria-label={p.saved ? `Remove favorite: ${p.title}` : `Favorite: ${p.title}`} onClick={() => toggleSave(p.id)}><Star size={15} /></button>
+                    <button type="button" className="icon-btn" aria-label={`Open details: ${p.title}`} onClick={() => open(p)}><ArrowUpRight size={15} /></button></span>
+                </li>
               ))}
-            </AnimatePresence>
-          </ul>
+            </ul>
+            <div className="reading-pane">{current ? <Workspace paper={current} onUpdate={(fn) => updatePaper(current.id, fn)} notify={notify} /> : <p className="muted">Select a paper to open its workspace.</p>}</div>
+          </div>
         </>
-      ) : <EmptyState image="empty-shelf.svg" title="Your shelf is clear" action={<button type="button" className="btn btn-primary" onClick={() => go('library')}>Browse the library</button>}>Bookmark papers from the library and they will wait for you here.</EmptyState>}
+      )}
     </div>
   );
 }

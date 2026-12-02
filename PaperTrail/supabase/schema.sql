@@ -29,9 +29,11 @@ create table if not exists public.papers (
   edited_fields text[] not null default '{}',
   notes         text not null default '' check (char_length(notes) <= 20000),
   tags          text[] not null default '{}' check (cardinality(tags) <= 30),
-  status        text not null default 'none' check (status in ('none','to-read','reading','completed')),
+  status        text not null default 'none' check (status in ('none','to-read','reading','completed','important','archived')),
   saved         boolean not null default false,
   manual_cites  uuid[] not null default '{}',   -- user-declared citations (not verified)
+  extra         jsonb not null default '{}'::jsonb,   -- volume, issue, pages, openAccess, type, field, authorDetails, language, relatedIds
+  workspace     jsonb not null default '{}'::jsonb,   -- reading workspace: progress, extraction template, highlights/quotes
   added_at      timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
   unique (id, user_id)          -- lets join tables guarantee both sides belong to the same user
@@ -59,6 +61,20 @@ create table if not exists public.paper_collections (
   foreign key (collection_id, user_id) references public.collections (id, user_id) on delete cascade
 );
 
+-- ---------- literature review matrices ----------
+create table if not exists public.matrices (
+  id         uuid primary key,
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  payload    jsonb not null,           -- {name, columns[], rows[], createdAt}
+  created_at timestamptz not null default now()
+);
+
+-- ---------- upgrade path for databases created by v3 (safe to re-run) ----------
+alter table public.papers add column if not exists extra jsonb not null default '{}'::jsonb;
+alter table public.papers add column if not exists workspace jsonb not null default '{}'::jsonb;
+alter table public.papers drop constraint if exists papers_status_check;
+alter table public.papers add constraint papers_status_check check (status in ('none','to-read','reading','completed','important','archived'));
+
 -- ---------- saved research directions, activity, preferences ----------
 create table if not exists public.directions (
   user_id  uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -85,19 +101,20 @@ alter table public.paper_collections enable row level security;
 alter table public.directions        enable row level security;
 alter table public.activity          enable row level security;
 alter table public.preferences       enable row level security;
+alter table public.matrices          enable row level security;
 
 do $$
 declare t text;
 begin
-  foreach t in array array['papers','collections','paper_collections','directions','activity','preferences'] loop
+  foreach t in array array['papers','collections','paper_collections','directions','activity','preferences','matrices'] loop
     execute format('drop policy if exists "%1$s_owner_all" on public.%1$s', t);
     execute format('create policy "%1$s_owner_all" on public.%1$s for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
   end loop;
 end $$;
 
 -- The anon role gets nothing: unauthenticated requests cannot touch any table.
-revoke all on public.papers, public.collections, public.paper_collections, public.directions, public.activity, public.preferences from anon;
-grant select, insert, update, delete on public.papers, public.collections, public.paper_collections, public.directions, public.activity, public.preferences to authenticated;
+revoke all on public.papers, public.collections, public.paper_collections, public.directions, public.activity, public.preferences, public.matrices from anon;
+grant select, insert, update, delete on public.papers, public.collections, public.paper_collections, public.directions, public.activity, public.preferences, public.matrices to authenticated;
 
 -- keep updated_at honest even if a client forgets to send it
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end $$;

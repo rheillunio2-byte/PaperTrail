@@ -1,462 +1,231 @@
+<p align="center">
+  <img src="images/contributing-banner.svg" alt="Contributing to PaperTrail" width="760">
+</p>
 
+<p align="center">
+  Thank you for helping improve <b>PaperTrail</b>.<br>
+  This guide covers setup, what we care about in design and code, and how to submit a change.
+</p>
 
-# 🤝 Contributing to PermitPath
+<p align="center">
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-how-to-contribute">Workflow</a> ·
+  <a href="#-design-principles">Design</a> ·
+  <a href="#-motion-and-animation-guidelines">Motion</a> ·
+  <a href="#-honesty-about-research-data">Data honesty</a> ·
+  <a href="#-pull-request-checklist">PR checklist</a>
+</p>
 
-Thank you for your interest in contributing to **PermitPath**!
+<p align="center"><img src="images/divider.svg" alt="" width="640"></p>
 
-PermitPath is a guided business registration and permit compliance assistant designed to help entrepreneurs organize requirements, manage applications, prepare documents, and keep track of important renewal dates.
+## 🚀 Quick start
 
-Contributions help improve the platform's usability, reliability, accessibility, and overall experience.
-
-Whether you are fixing a bug, improving the interface, adding a feature, or updating documentation, your contribution is welcome.
-
----
-
-# 📌 Table of Contents
-
-1. Getting Started
-2. Development Requirements
-3. Setting Up the Project
-4. Types of Contributions
-5. Contribution Guidelines
-6. Coding Standards
-7. UI and Accessibility Guidelines
-8. Reporting Bugs
-9. Suggesting Features
-10. Submitting Changes
-11. Pull Request Checklist
-12. Code of Conduct
-
----
-
-# 1. Getting Started
-
-Before contributing, take some time to explore PermitPath and understand its purpose.
-
-The platform focuses on helping business owners manage important business compliance activities, including:
-
-- Dashboard Overview
-- Business Requirements
-- Application Tracking
-- Document Organizer
-- Renewals and Reminders
-- Ask PermitPath
-- Government Resources
-
-Contributions should support the project's main goal of making business registration and permit compliance easier to understand and manage.
-
----
-
-# 2. Development Requirements
-
-Before starting development, ensure that you have the following tools:
-
-- **Visual Studio Code** or another code editor.
-- **Git** for version control.
-- **Modern Web Browser** for testing.
-- Basic knowledge of HTML, CSS, and JavaScript.
-
-Familiarity with the following technologies is recommended:
-
-- HTML5
-- CSS3
-- JavaScript
-- Responsive Web Design
-- Browser localStorage
-- Git and GitHub
-
----
-
-# 3. Setting Up the Project
-
-Follow these steps to prepare your local development environment.
-
-## Step 1: Fork the Repository
-
-Fork the PermitPath repository to your own GitHub account.
-
-Repository: [PermitPath on GitHub](https://github.com/rheillunio2-byte/Permit-Path)
-
-## Step 2: Clone Your Fork
+Requires **Node.js 18 or newer**.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/Permit-Path.git
+# 1. Fork the repo on GitHub, then clone your fork
+git clone https://github.com/<your-username>/PaperTrail.git
+cd PaperTrail
+
+# 2. Create a focused branch
+git checkout -b fix/map-label-overlap
+
+# 3. Install and run
+npm install
+npm run dev        # http://localhost:5173
+
+# 4. Before you open a pull request
+npm run build      # must pass
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username.
+## 🧭 How to contribute
 
-## Step 3: Enter the Project Directory
+<p align="center">
+  <img src="images/contributing-workflow.svg" alt="Workflow: 1 fork and clone, 2 branch, 3 build and check, 4 pull request" width="860">
+</p>
+
+```mermaid
+flowchart LR
+    A[Open or find an issue] --> B[Fork and branch]
+    B --> C[Make one focused change]
+    C --> D[npm run build]
+    D --> E{Passes?}
+    E -- No --> C
+    E -- Yes --> F[Open pull request]
+    F --> G[Review and feedback]
+    G --> H[Merged]
+```
+
+Not sure where to start? Look for issues labelled `good first issue`, or pick something from the ideas below.
+
+<details>
+<summary><b>💡 Ideas for contributions</b></summary>
+
+- Metadata lookup through Crossref or OpenAlex (no paid keys required)
+- BibTeX or CSV export of the library
+- Editing and deleting papers
+- Persistent storage beyond `localStorage`
+- Keyboard shortcuts and screen-reader improvements
+- A dark theme that keeps the editorial feel
+- More empty-state illustrations (original work only)
+
+</details>
+
+## 🗂 Project layout
+
+```text
+src/
+├── App.jsx            routing, dialogs, wiring
+├── data/seed.js       clearly labelled SAMPLE records
+├── lib/               pure logic + services (no React unless named use*.js)
+│   ├── metadata/      OpenAlex + Crossref clients and the unified service
+│   ├── repo/          local and Supabase repositories (same interface)
+│   └── …              papers, graph, gaps, export, insights, auth
+├── components/        UI building blocks and dialogs
+├── views/             Overview, Library, Discover, Connections, Gaps, Shelf
+├── styles/            tokens.css, app.css, extra.css
+├── testing/           shared test fixtures (synthetic data)
+└── test/              automated tests (*.test.js)
+```
+
+Keep UI, services and pure logic separate. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## 🧪 Tests
 
 ```bash
-cd Permit-Path
+npm test      # Node's built-in runner, no extra dependencies
 ```
 
-## Step 4: Open the Project in Visual Studio Code
+Add or update tests with every change to `src/lib`. Test fixtures must be clearly synthetic; never paste real publication records and never commit credentials. Do not describe a test as passing unless you ran it.
 
-```bash
-code .
+## 🎨 Design principles
+
+- **Editorial and calm.** Warm ivory surfaces, forest green as the primary colour, terracotta as a sparing accent. Use the variables in `src/styles/tokens.css` instead of hard-coded values.
+- **Serif for editorial headings, sans-serif for the interface.** Keep metadata (labels, years, DOIs) quiet and titles prominent.
+- **Horizontal navigation.** Please do not add a sidebar.
+- **Everything interactive must work.** No placeholder buttons and no loading states that never finish.
+- **Avoid generic AI-dashboard patterns:** purple gradients, glow effects, cards around everything, and meaningless statistics.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ivory` | `#f6f2e8` | Page background |
+| `--forest` | `#1f4d3a` | Primary brand colour, actions |
+| `--terra` | `#b95c35` | Accent, used sparingly |
+| `--ink` | `#1d2a24` | Main text |
+| `--serif` | Lora | Editorial headings |
+| `--sans` | DM Sans | Interface text |
+
+## ✨ Motion and animation guidelines
+
+Animation should make PaperTrail feel responsive, not busy. Before adding any, ask what it communicates.
+
+**Do**
+
+- Use motion for feedback (a bookmark that springs when saved), navigation (the sliding active tab) and storytelling (citation edges drawing in).
+- Keep durations short: about 150 to 300 ms for interface feedback, up to about 700 ms for entrance or drawing effects.
+- Stagger collections gently, with delays capped at about 0.3 s in total.
+- Animate `opacity` and `transform` where possible. They are cheap for the browser.
+- Use Framer Motion for component animation and CSS transitions for simple hover states.
+
+**Don't**
+
+- Loop decorative animations on the main interface. A skeleton shimmer or a loading bar is fine, because it communicates progress.
+- Animate layout properties such as `width` or `top` on large areas.
+- Hide important information behind an animation.
+
+**Reduced motion is required**
+
+Every animation must still work for people who set `prefers-reduced-motion: reduce`. The app wraps itself in Framer Motion's `MotionConfig reducedMotion="user"`, and `app.css` shortens CSS transitions. For new animations:
+
+```css
+/* Animate only when the user has not asked for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  .my-element { animation: rise .5s ease forwards; }
+}
 ```
 
-Alternatively, open Visual Studio Code manually and select the project folder.
-
-## Step 5: Run the Application
-
-Open `index.html` in your browser.
-
-You may also use the Live Server extension in Visual Studio Code for local development.
-
-**Note:** The current front-end prototype does not require npm installation.
-
-## Step 6: Create a Branch
-
-Create a separate branch for your contribution.
-
-For a new feature:
-
-```bash
-git checkout -b feature/your-feature-name
+```jsx
+// In JavaScript-driven animation, use the shared hook
+import { useReducedMotion } from '../lib/store.js';
+const reduced = useReducedMotion();
+<motion.div animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.3 }} />
 ```
 
-For a bug fix:
+**Animated SVGs in the docs**
 
-```bash
-git checkout -b fix/your-bug-name
+The banner, workflow and divider in `docs/` are animated SVGs. GitHub plays them inside `<img>` tags. If you edit or add one:
+
+- Use CSS animations inside the SVG's `<style>`, wrapped in `@media (prefers-reduced-motion: no-preference)`, so the final state is visible without motion.
+- Keep scripts out of SVGs (GitHub strips them).
+- Convert text to outlines so the image does not depend on installed fonts.
+- Keep each file small and give it a `<title>` for accessibility.
+
+## 🔍 Honesty about research data
+
+> Metadata comes from providers and is attributed (source + retrieval date). Citation counts never create citation links. Sample records are labelled. Gap output is always framed as a prompt for further literature review.
+
+
+PaperTrail deals with academic information, so accuracy of what it claims matters.
+
+- Keep demonstration data clearly marked (`demo: true`). Never link demo DOIs to external sites.
+- Do not present inferred topic intersections as verified research gaps.
+- Do not claim live indexing, automatic citation extraction or verified metadata unless it is actually implemented.
+- Do not add services that need paid credentials for the app to run.
+- Make uncertainty visible in the interface rather than hiding it.
+- Use original illustrations only. No fake institution logos, invented faces, or images of real publications presented as something they are not.
+
+## 🧱 Code guidelines
+
+- Keep components small and reusable. Put pure logic in `src/lib/`.
+- Every icon-only control needs an accessible label.
+- Use the shared `Modal` component for dialogs. It handles the focus trap, `Esc` to close and focus restoration.
+- Guard `localStorage` access with try/catch, as the existing hooks do.
+- Keep SVG brand assets hand-editable, with no embedded raster images and no unnecessary filters.
+- Avoid adding a dependency for something simple.
+
+### Commit messages
+
+Short, present tense, and specific:
+
+```text
+fix: stop citation map labels from overlapping
+feat: add BibTeX export to the library
+docs: clarify motion guidelines
 ```
 
-For UI improvements:
+## ♿ Accessibility checklist
 
-```bash
-git checkout -b ui/your-improvement-name
-```
+Before submitting a visual or interaction change, check that:
 
-Use a clear branch name that describes the purpose of your changes.
+- [ ] You can reach and operate it with the keyboard alone.
+- [ ] Focus states are visible.
+- [ ] Text has sufficient colour contrast.
+- [ ] It works with `prefers-reduced-motion` enabled.
+- [ ] It looks right on a narrow mobile screen and a wide desktop screen.
 
----
+## 🐛 Reporting bugs and suggesting features
 
-# 4. Types of Contributions
+Open an issue and include:
 
-## 🐛 Bug Fixes
+- What you expected and what happened instead
+- Steps to reproduce
+- Browser and operating system
+- A screenshot or screen recording, for visual or motion problems
 
-You can help improve PermitPath by identifying and correcting issues such as:
+## ✅ Pull request checklist
 
-- Buttons or navigation links not working.
-- Incorrect application status displays.
-- Checklist progress not updating correctly.
-- Document organizer problems.
-- Renewal reminder errors.
-- Form validation issues.
-- Layout inconsistencies.
-- Responsive design problems.
-- Broken images or missing assets.
-- JavaScript errors.
-- Unexpected behavior across browsers.
+- [ ] The change is focused on one thing
+- [ ] `npm run build` passes
+- [ ] Screenshots included for visual updates (desktop and mobile)
+- [ ] Animation changes tested with reduced motion on
+- [ ] Demo data is still labelled as demo data
+- [ ] The description explains what changed and why, and lists steps to verify
+- [ ] Known limitations are mentioned
 
-## ✨ Feature Improvements
+<p align="center"><img src="images/divider.svg" alt="" width="640"></p>
 
-Possible contributions include:
+## 📄 License
 
-- Improved business registration workflows.
-- More detailed business requirement checklists.
-- Better application tracking.
-- Document upload and organization improvements.
-- Advanced renewal management.
-- Additional reminder options.
-- Improved search and filtering.
-- Business profile management.
-- Administrator functionality.
-- Government resource integrations.
-- More informative compliance guidance.
+By contributing, you agree that your contributions will be licensed under the project's [MIT License](LICENSE).
 
-## 🎨 User Interface Improvements
-
-PermitPath aims to maintain a distinctive, modern, and premium business-focused design.
-
-UI contributions may include:
-
-- Improved typography and spacing.
-- Better navigation and page layouts.
-- More intuitive dashboard cards.
-- Smooth animations and transitions.
-- Improved mobile and tablet layouts.
-- Better loading and empty states.
-- Consistent iconography.
-- Improved color contrast.
-- More accessible interactive elements.
-- Better visual presentation of information.
-
-Please preserve the platform's refined, nature-inspired visual identity when making design changes.
-
-## 📚 Documentation Improvements
-
-You may also contribute by:
-
-- Correcting documentation errors.
-- Improving installation instructions.
-- Updating feature descriptions.
-- Adding screenshots.
-- Improving the README.
-- Clarifying project limitations.
-- Adding useful development examples.
-- Updating contribution guidelines.
-
----
-
-# 5. Contribution Guidelines
-
-To maintain project quality, please follow these guidelines:
-
-1. Keep contributions relevant to PermitPath.
-2. Preserve existing functionality unless a change is intentional.
-3. Use clear and descriptive names for variables and functions.
-4. Keep code organized and readable.
-5. Avoid unnecessary dependencies.
-6. Test changes before submitting them.
-7. Avoid committing generated files or unrelated changes.
-8. Update documentation when application behavior changes.
-9. Explain significant changes clearly in your pull request.
-10. Never commit passwords, API keys, or private credentials.
-11. Do not replace functional features with static mockups.
-12. Verify business and permit information before introducing it.
-13. Do not present sample requirements as official legal or government requirements.
-14. Maintain compatibility with the existing project structure whenever possible.
-
----
-
-# 6. Coding Standards
-
-Consistency makes PermitPath easier to maintain and improve.
-
-## HTML
-
-- Use semantic HTML elements where appropriate.
-- Keep the document structure organized.
-- Use meaningful IDs and class names.
-- Include descriptive alternative text for images.
-- Avoid unnecessary nested elements.
-- Keep interactive elements accessible.
-
-## CSS
-
-- Use consistent spacing and typography.
-- Follow the existing visual design system.
-- Keep styles organized and reusable.
-- Use responsive layouts.
-- Avoid unnecessary CSS overrides.
-- Maintain readable and maintainable styles.
-- Ensure animations do not interfere with usability.
-- Respect reduced-motion preferences.
-
-## JavaScript
-
-- Use clear and meaningful variable names.
-- Keep functions focused on their intended responsibilities.
-- Avoid unnecessary code duplication.
-- Validate user input where applicable.
-- Handle errors appropriately.
-- Remove unused variables and functions.
-- Preserve existing application behavior.
-- Handle browser storage carefully.
-- Avoid exposing sensitive business or personal information.
-
-## File Organization
-
-Place files in their appropriate directories.
-
-Keep application logic, styling, scripts, images, and documentation organized rather than placing unrelated code into a single file.
-
----
-
-# 7. UI and Accessibility Guidelines
-
-PermitPath should maintain a clean, modern, and accessible interface.
-
-When contributing UI changes:
-
-- Prioritize usability over decoration.
-- Maintain a clear visual hierarchy.
-- Keep typography and spacing consistent.
-- Preserve the platform's premium visual identity.
-- Avoid excessive visual clutter.
-- Ensure buttons and interactive elements are easy to identify.
-- Maintain responsive layouts.
-- Consider keyboard navigation.
-- Use descriptive labels for form controls.
-- Maintain sufficient color contrast.
-- Provide clear feedback after user actions.
-- Respect reduced-motion preferences when implementing animations.
-- Ensure images have appropriate alternative text.
-
-For major visual changes, include screenshots in your pull request.
-
----
-
-# 8. Reporting Bugs
-
-If you encounter a problem, report it through the repository's GitHub Issues section.
-
-Repository: [PermitPath Issues](https://github.com/rheillunio2-byte/Permit-Path/issues)
-
-A useful bug report should include:
-
-**Title:** A short description of the problem.
-
-**Description:** Explain what happened and what you expected to happen.
-
-**Steps to Reproduce:** Provide the steps needed to reproduce the issue.
-
-**Expected Behavior:** Describe the correct result.
-
-**Actual Behavior:** Describe what happened instead.
-
-**Environment:** Include relevant information such as:
-
-- Operating system.
-- Browser.
-- Browser version.
-- Relevant application version or commit.
-
-**Screenshots or Examples:** Include screenshots, error messages, or other relevant information when useful.
-
----
-
-# 9. Suggesting Features
-
-Feature suggestions are welcome.
-
-Before submitting a suggestion:
-
-1. Check whether a similar suggestion already exists.
-2. Explain the problem the feature addresses.
-3. Describe how the feature should work.
-4. Explain how it would improve PermitPath.
-5. Include examples or references when useful.
-
-Suggestions should be practical and consistent with the platform's purpose.
-
-For features involving business registration or permit compliance, provide reliable references whenever possible.
-
----
-
-# 10. Submitting Changes
-
-After completing your changes, review and test them before committing.
-
-## Step 1: Check Your Changes
-
-```bash
-git status
-```
-
-## Step 2: Stage the Relevant Files
-
-```bash
-git add .
-```
-
-Only stage files that belong to your contribution.
-
-## Step 3: Commit Your Changes
-
-Use a clear and descriptive commit message.
-
-```bash
-git commit -m "Improve dashboard interface"
-```
-
-Other examples:
-
-```bash
-git commit -m "Add business requirement checklist"
-git commit -m "Improve application tracking"
-git commit -m "Fix renewal reminder display"
-git commit -m "Improve mobile responsiveness"
-git commit -m "Enhance document organizer"
-git commit -m "Update government resource links"
-git commit -m "Update project documentation"
-```
-
-## Step 4: Push Your Branch
-
-```bash
-git push origin feature/your-feature-name
-```
-
-## Step 5: Open a Pull Request
-
-Visit your fork on GitHub and create a pull request targeting the original PermitPath repository's `main` branch.
-
----
-
-# 11. Pull Request Checklist
-
-Before submitting a pull request, make sure that:
-
-- [ ] Your changes address the intended issue or feature.
-- [ ] Your code follows the project's coding standards.
-- [ ] Existing functionality has not been unintentionally broken.
-- [ ] Forms and interactive elements work correctly.
-- [ ] Application tracking works as expected.
-- [ ] Checklist and reminder interactions work correctly.
-- [ ] Layouts remain responsive.
-- [ ] Images and assets load correctly.
-- [ ] Errors and invalid inputs are handled appropriately.
-- [ ] No unnecessary files or dependencies were added.
-- [ ] Documentation has been updated when necessary.
-- [ ] Your commit messages are clear and descriptive.
-- [ ] Screenshots are included for significant UI changes.
-- [ ] Business and compliance information is appropriately sourced.
-
-## Pull Request Description
-
-A good pull request should explain:
-
-**Summary:** What did you change?
-
-**Purpose:** Why was the change necessary?
-
-**Implementation:** How did you implement it?
-
-**Testing:** What did you test?
-
-**Screenshots:** Include before-and-after screenshots for visual changes when appropriate.
-
-Keep pull requests focused. If you are proposing several unrelated changes, consider submitting separate pull requests.
-
----
-
-# 12. Code of Conduct
-
-All contributors are expected to maintain a respectful and collaborative environment.
-
-Please:
-
-- Be respectful when communicating with others.
-- Provide constructive feedback.
-- Respect different levels of experience.
-- Avoid personal attacks or inappropriate language.
-- Focus discussions on improving the project.
-- Be open to suggestions and revisions.
-- Respect the work and contributions of other developers.
-
-Contributions should help make PermitPath more reliable, accessible, and useful for business owners.
-
----
-
-# 🌿 Thank You for Contributing!
-
-Thank you for taking the time to contribute to PermitPath.
-
-Every improvement, whether a bug fix, a new feature, a UI refinement, or a documentation update, helps make the platform better.
-
-**Together, we can make business registration and permit compliance simpler and more accessible.**
-
----
-
-<div align="center">
-
-**PermitPath — Your Business. Your Path. Your Progress.**
-
-*Making business compliance simpler, clearer, and more accessible.* 🌿
-
-</div>
-
+<p align="center"><sub>Thank you for following the trail with us.</sub></p>

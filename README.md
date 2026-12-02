@@ -1,205 +1,119 @@
-<p align="center">
-  <img src="images/readme-hero.svg" alt="PaperTrail: Research, connected." width="860">
-</p>
+<div align="center">
 
-<p align="center">
-  <b>A research workspace for collecting papers, mapping how they cite one another,<br>and exploring questions the literature may not have asked yet.</b>
-</p>
+# PermitPath
 
-<p align="center">
-  <img alt="React 18" src="https://img.shields.io/badge/React-18-1f4d3a?style=flat-square&logo=react&logoColor=white">
-  <img alt="Vite 5" src="https://img.shields.io/badge/Vite-5-1f4d3a?style=flat-square&logo=vite&logoColor=white">
-  <img alt="Framer Motion" src="https://img.shields.io/badge/Framer%20Motion-animated-b95c35?style=flat-square&logo=framer&logoColor=white">
-  <img alt="Optional Supabase backend" src="https://img.shields.io/badge/backend-optional%20Supabase-4a574f?style=flat-square">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4a574f?style=flat-square">
-</p>
+**Plan. Prepare. Register. Comply. Grow.**
 
-<p align="center">
-  <a href="#-features">Features</a> ·
-  <a href="#-screenshots">Screenshots</a> ·
----
+A source-backed guide to Philippine business permits, registrations and renewals.
 
-## 🔭 Overview
+HTML5 · CSS3 · Vanilla JavaScript · No build step · No backend · MIT
 
-PaperTrail is a research workspace. Search **real publication records** (OpenAlex and Crossref), review the metadata, build a personal library, organise it into collections, track what you have read, explore how your papers cite one another, and surface *under-explored combinations of themes in your own collection* as prompts for further reading.
+</div>
 
-It works in two modes:
+> **PermitPath is a preparation guide, not a government agency and not a legal determination.** It cannot file anything for you or read live government systems. Always confirm current requirements with the issuing agency and your LGU.
 
-| Mode | What you need | Where your library lives |
-| --- | --- | --- |
-| **Local** (default) | nothing | this browser (`localStorage`) |
-| **Cloud** | a free Supabase project | your account, synced across devices |
+<div align="center">
+<img src="images/01-welcome.png" width="92%" alt="PermitPath welcome page"/>
+</div>
 
-Live literature search works in both modes and needs no keys.
+## What it does
 
-> **Data honesty is a design rule.** Metadata is never invented. Every record shows where it came from and when it was retrieved. Citation *counts* are labelled with their source and date and never create citation *links*. Papers marked **Sample** are illustrative and are not real publications. See [How the citation map works](#-how-the-citation-map-works).
+| Area | What you get |
+|---|---|
+| **Permit Finder** | A short conditional questionnaire (location, structure, industry, operations, food, hazards, employees, premises) that builds a roadmap. Every item shows **why** it appears and a confidence label (Commonly required, May apply, Confirm with agency). Edit answers and regenerate any time. |
+| **Permit directory** | 46 records across DTI/SEC/CDA, LGU permits, BIR, BFP, health, DENR-EMB, FDA, DOH, DOT, LTFRB/LTO, education, financial regulators, NTC, SSS/PhilHealth/Pag-IBIG, DOLE and incentives (BMBE, BOI, PEZA). Each has a 16-part guide: overview, who needs it, documents, step timeline, fees and timing *only if officially published*, renewal, common mistakes, sources, last-verified date. |
+| **Local guide** | Cagayan de Oro City, labeled separately from national rules. The structure supports adding more LGUs (`data/src/<lgu>.json`). |
+| **Dashboard** | Profile, compliance journey, status breakdown, next steps, upcoming dates, expired items, document health, activity. Nothing is marked complete until *you* record it. |
+| **Application tracker** | Create applications per permit with reference numbers, submission/follow-up/inspection/approval/expiry dates, notes, deficiencies and attached documents; archive when done. Clearly **user-maintained**. |
+| **Document center and vault** | Searchable list of commonly requested documents (what it proves, where to get it, which permits ask for it), reusable checklist, and a private vault with upload, preview, category, expiry tracking and permit association. |
+| **Renewals** | Official-vs-your-own reminder distinction, list and calendar views, custom lead times, `.ics` export, opt-in browser notifications. |
+| **Ask Permit** | A **rule-based** guide (labeled as such, not an AI model) that answers from the permit records, cites official sources, says whether guidance is national or local, asks follow-ups and declines to guess. |
+| **Global search** | Press `/` or `Ctrl/Cmd+K`. Searches permits, agencies, documents, industries and local guides with synonym matching. |
+| **Design** | Forest/ivory/champagne identity, light and dark themes, staggered entrances, animated progress, `prefers-reduced-motion` support, keyboard-accessible modals, responsive down to phones. |
 
-## ✨ Features
+<div align="center">
+<img src="images/02-dashboard.png" width="46%" alt="Dashboard"/> <img src="images/03-roadmap.png" width="46%" alt="Roadmap"/>
+<img src="images/04-directory.png" width="46%" alt="Directory"/> <img src="images/05-permit-guide.png" width="46%" alt="Permit guide"/>
+<img src="images/06-local-guide-cdo.png" width="46%" alt="Cagayan de Oro local guide"/> <img src="images/08-reminders-dark.png" width="46%" alt="Renewals, dark mode"/>
+</div>
 
-- **Discover**: search OpenAlex and Crossref by keywords, author or DOI, with paging, abstract previews and automatic fallback between providers.
-- **Review before import**: see every field, its source and retrieval date, and any duplicates before anything is saved.
-- **Library**: edit, delete (with undo), advanced filters (year, topic, keyword, tag, status, source), five sort orders, collections, bulk actions, bookmarks, private notes, tags and reading status (To read / Reading / Completed).
-- **Provenance everywhere**: badges separate provider-verified metadata, your own entries and sample records. Edited provider fields are recorded.
-- **Citation map**: verified links from provider reference lists, links you declare yourself and sample links are drawn differently. Filters, network statistics, node panels with incoming and outgoing links, and on-demand exploration of references and citing works.
-- **Gap explorer**: underrepresented theme combinations in *your* collection with supporting papers, an explanation of how each was produced, saved directions and a plain-language methodology and limitations section.
-- **Export**: BibTeX and CSV (selection, filter, collection or everything), BibTeX import, citations in APA 7, MLA 9 and Chicago with missing fields called out, and real DOI links to share.
-- **Insights**: dashboard statistics computed from your actual library, with external citation counts kept separate.
-- **Accounts (optional)**: Supabase Auth, row-level security, cloud persistence and one-click upload of an existing local library.
-- **Polish**: responsive layout, dark mode (system, light or dark), keyboard navigation, focus management, reduced-motion support, loading skeletons, empty and error states.
+(Screenshots use the clearly labeled demo workspace.)
 
-## 🖼 Screenshots
+## Run it
 
-<table>
-  <tr>
-    <td width="50%"><b>Overview</b><br><img src="images/Overview.PNG" alt="Overview"></td>
-    <td width="50%"><b>Research library</b><br><img src="images/Library.PNG" alt="Research library"></td>
-  </tr>
-  <tr>
-    <td width="50%"><b>Citation map</b><br><img src="images/Citation%20Map.PNG" alt="Citation map"></td>
-    <td width="50%"><b>Gap explorer</b><br><img src="images/Gap%20Explorer.PNG" alt="Gap explorer"></td>
-  </tr>
-  <tr>
-    <td width="50%"><b>Reading shelf</b><br><img src="images/Reading%20Shelf.PNG" alt="Reading shelf"></td>
-    <td width="50%"></td>
-  </tr>
-</table>
-
-
-> The screenshots above show the original v2 interface; the visual identity is unchanged.
-
-## 🕸 How the citation map works
-
-Links come from three sources and are never mixed up:
-
-| Line | Meaning |
-| --- | --- |
-| Solid green arrow | **Verified**: the citing paper's reference list, supplied by OpenAlex (matched by OpenAlex ID) or Crossref (matched by DOI), names the cited paper, and both are in your library. |
-| Dashed terracotta arrow | **Entered by you**: you declared the citation in the paper form. Not verified. |
-| Dotted grey arrow | **Sample**: illustrative link between sample records. |
-| Faint dotted line | **Shared keywords** only. This is *not* a citation. |
-
-A citation *count* (for example "128 citations") says how often a paper is cited, not by whom, so it never creates a link. If a provider has no reference list for a paper, nothing is drawn rather than guessed. Use **Explore connected publications** on a paper to fetch its references and citing works live from OpenAlex and import the ones you want.
-
-## 🚀 Getting started
-
-Requires **Node.js 20 or newer**. Run the commands in the folder that contains `package.json`.
+No install is needed. It is a static site.
 
 ```bash
-git clone https://github.com/rheillunio2-byte/PaperTrail.git
-cd PaperTrail            # then into the app folder that holds package.json
-npm install
-npm run dev
+cd PermitPath
+npx serve .          # or: python3 -m http.server 8000
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173`). Search works immediately; your library is stored in this browser.
+Open the printed address. Opening `index.html` directly also works in most browsers; serving over HTTP is recommended (IndexedDB, notifications).
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Production build in `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm test` | Run the automated tests (Node's built-in runner, no extra dependencies) |
+## Project structure
 
-### Optional: cloud accounts with Supabase
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor**, paste [`supabase/schema.sql`](PaperTrail/supabase/schema.sql) and run it. It creates the tables, constraints and row-level-security policies.
-3. In **Authentication → Providers**, keep Email enabled. Decide whether to require email confirmation (the app handles both).
-4. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings → API). Use the **anon** key only; never the `service_role` key.
-5. Restart `npm run dev`. The account button in the top bar now offers sign-in and sign-up.
-
-Optionally set `VITE_CONTACT_EMAIL` so OpenAlex and Crossref place your requests in their faster "polite" pools.
-
-### Deploy to Vercel
-
-1. Import the repository in Vercel and set the **Root Directory** to the folder containing `package.json`.
-2. Framework preset: **Vite** (build `npm run build`, output `dist`). `vercel.json` adds security headers including a Content-Security-Policy.
-3. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and optionally `VITE_CONTACT_EMAIL` under Project Settings → Environment Variables, then redeploy.
-4. In Supabase, add your Vercel URL under **Authentication → URL Configuration** so confirmation emails link back to the site.
-
-If you use a custom Supabase domain, add it to `connect-src` in `vercel.json`. Any static host works; the app is a plain SPA with hash routing.
-
-## 🧰 Technology stack
-
-React 18 · Vite 5 · Framer Motion · Lucide · custom CSS with design tokens · OpenAlex and Crossref REST APIs (called directly from the browser, no secrets) · optional Supabase (PostgreSQL, Auth, Row Level Security) over plain `fetch`, so no extra client dependency.
-
-Full design notes, the data model and the security model are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## 🎨 Brand
-
-Original SVG assets live in `public/brand/`:
-
-| File | Use |
-| --- | --- |
-| `papertrail-logo.svg` | Full logo for light backgrounds (navigation, footer) |
-| `papertrail-logo-light.svg` | Full logo for dark backgrounds (loading screen) |
-| `papertrail-icon.svg` | Standalone symbol |
-| `papertrail-favicon.svg` | Simplified tab icon that adapts to dark browser themes |
-
-The symbol is a letter P drawn as a citation trail: nodes along a path, with a dotted trail continuing from the base. The wordmark is outlined from Lora SemiBold (SIL Open Font License), so no font is needed to display the logo.
-
-Original illustrations used in the app are in `public/images/`. The animated graphics in this README live in `docs/`. They respect `prefers-reduced-motion` and show their final state when motion is reduced.
-
-
-## 🗂 Project structure
-
-```text
-PaperTrail/                    (app folder)
-├── supabase/schema.sql        tables, constraints, RLS policies
-├── public/                    brand SVGs and illustrations
-├── src/
-│   ├── App.jsx                routing, dialogs, wiring
-│   ├── data/seed.js           clearly labelled SAMPLE records
-│   ├── lib/
-│   │   ├── metadata/          OpenAlex + Crossref clients, normalisation, unified service
-│   │   ├── repo/              local + Supabase repositories (same interface)
-│   │   ├── auth.js            Supabase Auth client
-│   │   ├── papers.js          model, validation, duplicates, filtering
-│   │   ├── graph.js           edge classification, layout, statistics
-│   │   ├── gaps.js            collection-based gap analysis
-│   │   ├── export.js          BibTeX, CSV, citation styles
-│   │   ├── insights.js        dashboard statistics
-│   │   └── useLibrary.js      state with optimistic updates and rollback
-│   ├── components/            UI building blocks and dialogs
-│   ├── views/                 Overview, Library, Discover, Connections, Gaps, Shelf
-│   ├── styles/                tokens.css, app.css, extra.css (new components, dark theme)
-│   └── test/                  automated tests
-├── .env.example
-└── vercel.json
+```
+PermitPath/
+  index.html          app shell, icon sprite, search palette, Ask Permit drawer
+  app.js              router, navigation, theme, search UI, assistant UI
+  styles.css          design system (tokens, components, motion, dark mode, print)
+  js/
+    logic.js          pure: statuses, reminders, progress, expiry (unit-tested)
+    roadmap.js        pure: questions, conditional rules, roadmap generation
+    search.js         pure: index, ranking, directory filters
+    assistant.js      pure: rule-based answers with citations
+    ics.js            pure: calendar export
+    core.js           storage, IndexedDB file store, modal, toast, shared UI helpers
+    views-*.js        page views (home/dashboard, wizard/roadmap, directory, manage)
+  data/
+    src/*.json        EDIT HERE: permits, agencies, documents, industries, cdo, SCHEMA.md
+    build.mjs         merges src -> permits.js (browser) + permits.json (tests)
+    permits.js        generated
+  tests/              unit, end-to-end and link-check scripts
+  vercel.json         headers for static hosting
 ```
 
-## ⚠️ Known limitations
+## Permit data and source methodology
 
-- **Citation links depend on provider data.** OpenAlex exposes reference lists broadly; Crossref only when the publisher deposited them. Papers without that data have no verified links.
-- **Gap analysis looks only at your collection.** A missing combination is a prompt to read, not evidence of a gap in the literature.
-- **Metadata can be wrong or incomplete** at the source. PaperTrail shows what the provider returned and never fills gaps. Citation counts differ between providers and change over time.
-- **Citation formatting** produces plain text from available metadata. Italics and edge cases (corporate authors, many editions) still need a manual check.
-- **BibTeX import** supports the common subset (quoted or braced fields, `and`-separated authors); macros and `@string` expansion are not supported.
-- **Author search** relies on OpenAlex's raw author-name filter and Crossref's author query, so common names return noisy results.
-- **Cloud mode** stores the session token in browser storage (standard for single-page apps using Supabase). Email confirmation, password reset flows and rate limits are configured in your Supabase project.
-- **No real-time collaboration, sharing of whole libraries, or offline sync.** Cloud writes require a connection; failed writes are rolled back and reported.
-- Tests cover the logic layer and API/auth client behaviour against mocks. The SQL schema and Row Level Security policies need to be verified against a live Supabase project (see the architecture notes).
+Read `data/src/SCHEMA.md` before editing data. Rules the data follows:
 
-## 🛣 Roadmap
+1. Official agency sources first (`.gov.ph`, agency sites). Blogs and commercial guides are not sources.
+2. Fees, processing times, form numbers, exemptions and legal citations are **`null` unless an official page supports them**. Nothing is invented; the UI then says "Confirm current requirements with the issuing agency."
+3. Every record carries `verification` (`verified` / `partial` / `unverified`), `lastVerified`, and a source list with a per-link status (`ok` / `unreachable` / `unverified`). The UI shows these.
+4. Local rules live in separate LGU files and are never applied to other cities.
 
-- Semantic Scholar and arXiv providers behind the existing metadata service
-- PDF attachments and highlights
-- Shared read-only collections
-- Password reset and magic-link sign-in screens
-- Browser-level end-to-end tests in CI
+To update a permit: edit its JSON in `data/src/`, then `npm run build:data` (or `node data/build.mjs`). The build fails on duplicate ids, broken `related` links, records without sources, and documents that reference unknown permits.
 
-## ❓ FAQ
+**Current state of the data (generated 2026-11-30):** 46 permit records; 5 verified, 30 partly verified, 11 flagged unverified. Partly verified means the structure is well known but not every detail was confirmed on an official page. Treat all records as a starting point and verify with the agency.
 
-**Is my data sent anywhere?** Searches go to OpenAlex or Crossref. In local mode your library never leaves the browser. In cloud mode it is stored in your Supabase project, scoped to your account by row-level security.
+## Testing
 
-**Why are there sample papers?** So a first-time visitor sees the interface populated. They are labelled **Sample**, are not real publications, and can be removed with one click.
+```bash
+node data/build.mjs && node --test tests/unit.test.mjs     # 17 unit tests, no dependencies
+npm i -D playwright && npx playwright install chromium      # once, for e2e
+node tests/e2e.mjs                                          # 14 browser checks
+node tests/check-links.mjs                                  # run locally: checks every source URL
+```
 
-**Can I use it without an account?** Yes. Everything except cross-device sync works locally.
+Covered: data integrity, conditional rules (an online seller is not told it needs an ECC or wastewater permit; employer items appear only with employees), search, filters, reminders, ICS, assistant citations and refusals, all routes, wizard to roadmap, application create/persist, document upload/delete, demo-data separation, focus trap, theme persistence, mobile overflow and reduced motion.
 
-## 🤝 Contributing
+## Privacy and storage
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+All data stays in your browser: `localStorage` for records, `IndexedDB` for uploaded files. **Nothing is uploaded and there is no cloud sync or login.** Clearing site data or switching browsers loses it. Use a private device for sensitive documents. Demo data lives in a separate namespace and is labeled everywhere.
 
-## 📄 License
+## Deployment (Vercel)
 
-Released under the [MIT License](LICENSE).
+Import the repo, and set **Root Directory** to `PermitPath`. Framework preset: *Other*. No build command, output directory `.`. No environment variables are required.
+
+## Known limitations
+
+- No government integration: application statuses are what you enter.
+- No accounts, cloud storage or sync. A Supabase backend (auth, private storage with row-level security, per-user business profiles) is the natural next step; it would need `SUPABASE_URL` and `SUPABASE_ANON_KEY` configured and is intentionally not required today.
+- Ask Permit is rule-based and limited to the permit records. It is not an AI model. A real model would need a server-side key and retrieval over these records with required citations.
+- Only Cagayan de Oro City has a local guide. Its Citizen's Charter details, fees and processing times could not be confirmed from official pages and are marked as such.
+- 11 records are flagged unverified and many official links were unreachable during research; each is marked in the UI. Run `check-links.mjs` periodically.
+- Fonts load from Google Fonts; sample photos load from Unsplash. The app degrades gracefully if either is blocked.
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed, see [LICENSE](LICENSE).

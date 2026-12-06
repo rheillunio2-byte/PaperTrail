@@ -10,13 +10,13 @@ export function paperToRow(p) {
     citations: p.citations || 0, citation_info: p.citationInfo || null, refs: p.references || null, external_ids: p.externalIds || {}, source: p.source || null, edited_fields: arr(p.editedFields),
     notes: p.notes || '', tags: arr(p.tags), status: p.status || 'none', saved: !!p.saved, manual_cites: arr(p.cites).filter((c) => /^[0-9a-f-]{36}$/i.test(c)), added_at: p.addedAt, updated_at: p.updatedAt,
     workspace: p.workspace || { progress: 0, extraction: {}, entries: [] },
-    extra: { volume: p.volume || '', issue: p.issue || '', pages: p.pages || '', openAccess: p.openAccess || null, type: p.type || '', field: p.field || '', authorDetails: p.authorDetails || [], language: p.language || '', relatedIds: p.relatedIds || [] },
+    extra: { publicationDate: p.publicationDate || '', authorParts: p.authorParts || [], volume: p.volume || '', issue: p.issue || '', pages: p.pages || '', openAccess: p.openAccess || null, type: p.type || '', field: p.field || '', authorDetails: p.authorDetails || [], language: p.language || '', relatedIds: p.relatedIds || [] },
   };
 }
 export function rowToPaper(r, collectionIds = []) {
   const x = r.extra || {};
   return withDefaults({
-    workspace: r.workspace, volume: x.volume || '', issue: x.issue || '', pages: x.pages || '', openAccess: x.openAccess || null, type: x.type || '', field: x.field || '', authorDetails: x.authorDetails || [], language: x.language || '', relatedIds: x.relatedIds || [],
+    workspace: r.workspace, publicationDate: x.publicationDate || '', authorParts: x.authorParts || [], volume: x.volume || '', issue: x.issue || '', pages: x.pages || '', openAccess: x.openAccess || null, type: x.type || '', field: x.field || '', authorDetails: x.authorDetails || [], language: x.language || '', relatedIds: x.relatedIds || [],
     id: r.id, origin: r.origin, demo: false, title: r.title, authors: arr(r.authors), year: r.year, journal: r.journal || '', publisher: r.publisher || '', doi: r.doi || '', abstract: r.abstract || '', keywords: arr(r.keywords), topic: r.topic, color: r.color, url: r.url || '',
     citations: r.citations || 0, citationInfo: r.citation_info, references: r.refs || { dois: [], openalexIds: [], source: null }, externalIds: r.external_ids || { openalex: null }, source: r.source, editedFields: arr(r.edited_fields),
     notes: r.notes || '', tags: arr(r.tags), status: r.status, saved: r.saved, collectionIds, cites: arr(r.manual_cites), addedAt: r.added_at, updatedAt: r.updated_at,

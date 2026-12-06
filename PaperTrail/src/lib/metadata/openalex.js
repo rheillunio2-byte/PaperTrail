@@ -12,8 +12,9 @@ const SORTS = { relevance: 'relevance_score:desc', newest: 'publication_date:des
 const TYPES = { article: 'article', review: 'review', preprint: 'preprint', book: 'book', chapter: 'book-chapter', dissertation: 'dissertation' };
 
 /** Build the `filter` parameter. Exported for tests. */
-export function buildFilter({ author, yearFrom, yearTo, type, openAccess, minCitations, field, journal } = {}) {
+export function buildFilter({ title, author, yearFrom, yearTo, type, openAccess, minCitations, field, journal } = {}) {
   const f = [];
+  if (title) f.push(`title.search:${String(title).replace(/[,|]/g, ' ')}`);
   if (author) f.push(`raw_author_name.search:${String(author).replace(/[,|]/g, ' ')}`);
   if (yearFrom && yearTo) f.push(`publication_year:${yearFrom}-${yearTo}`); else if (yearFrom) f.push(`publication_year:>${Number(yearFrom) - 1}`); else if (yearTo) f.push(`publication_year:<${Number(yearTo) + 1}`);
   if (type && TYPES[type]) f.push(`type:${TYPES[type]}`);
@@ -24,13 +25,14 @@ export function buildFilter({ author, yearFrom, yearTo, type, openAccess, minCit
   return f.join(',');
 }
 
-export function createOpenAlex({ fetchImpl, mailto, now = () => new Date().toISOString() } = {}) {
+export function createOpenAlex({ fetchImpl, mailto, now = () => new Date().toISOString(), sleep, retry } = {}) {
+  const cache = new Map();
   const q = (params) => { const u = new URLSearchParams(params); if (mailto) u.set('mailto', mailto); return u.toString(); };
-  const get = (path, params, opts) => getJson(`${BASE}${path}?${q(params)}`, { provider: 'OpenAlex', fetchImpl, ...opts });
+  const get = (path, params, opts) => getJson(`${BASE}${path}?${q(params)}`, { provider: 'OpenAlex', fetchImpl, sleep, retry, cache, ...opts });
   const list = (data, page, perPage) => { const at = now(); return { provider: 'openalex', results: (data.results || []).map((w) => fromOpenAlex(w, at)).filter(Boolean), total: data.meta?.count ?? 0, page, perPage, retrievedAt: at }; };
   return {
     id: 'openalex',
-    supports: { author: true, year: true, type: true, openAccess: true, minCitations: true, field: true, journal: true },
+    supports: { title: true, author: true, year: true, type: true, openAccess: true, minCitations: true, field: true, journal: true },
     async search({ query, filters = {}, sort = 'relevance', page = 1, perPage = 20, signal }) {
       const params = { select: SELECT, page, 'per-page': perPage };
       const filter = buildFilter(filters); if (filter) params.filter = filter;

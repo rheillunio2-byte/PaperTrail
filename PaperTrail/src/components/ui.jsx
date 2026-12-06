@@ -47,7 +47,7 @@ export function EmptyState({ image, title, children, action }) {
   return (
     <div className="empty-state">
       <Img src={image} alt="" ratio="13 / 8" className="empty-art" />
-      <h3>{title}</h3><p>{children}</p>{action}
+      <h2>{title}</h2><p>{children}</p>{action}
     </div>
   );
 }

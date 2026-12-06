@@ -16,7 +16,7 @@ export function CitationCount({ paper: p }) {
   return <span className="muted">Citation count not available</span>;
 }
 
-export default function PaperCard({ paper: p, query = '', saved, onSave, onOpen, index = 0, compact = false, selectable = false, selected = false, onSelect }) {
+export default function PaperCard({ level = 3, paper: p, query = '', saved, onSave, onOpen, index = 0, compact = false, selectable = false, selected = false, onSelect }) {
   const c = CLUSTERS[p.color] || CLUSTERS.sage;
   return (
     <motion.article className={`paper-card ${compact ? 'compact' : ''} ${selected ? 'is-selected' : ''}`} style={{ '--accent': c.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.05, 0.3), duration: 0.35 }} whileHover={{ y: -2 }}>
@@ -26,7 +26,7 @@ export default function PaperCard({ paper: p, query = '', saved, onSave, onOpen,
         <ProvenanceBadge origin={p.origin} edited={!!p.editedFields?.length} />
         <span className="year">{p.year ?? 'n.d.'}</span>
       </div>
-      <h3><button type="button" className="title-btn" onClick={onOpen}><Highlight text={p.title} query={query} /></button></h3>
+      {React.createElement(`h${level}`, null, <button type="button" className="title-btn" onClick={onOpen}><Highlight text={p.title} query={query} /></button>)}
       <p className="byline"><Highlight text={authorLine(p)} query={query} /></p>
       <p className="journal">{p.journal || 'Publication not specified'}</p>
       {!compact && <div className="chips">{(p.keywords || []).slice(0, 5).map((k) => <span key={k}>{k}</span>)}{(p.tags || []).map((t) => <span key={`t-${t}`} className="tag-mine">#{t}</span>)}</div>}

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Copy, ArrowUpRight, Link2, Pencil, Trash2, Quote, ShieldCheck } from 'lucide-react';
 import { CLUSTERS } from '../data/seed.js';
 import { relatedTo, BASIS_LABEL } from '../lib/graph.js';
-import { STATUSES, splitList } from '../lib/papers.js';
+import { STATUSES, splitList, formatPubDate } from '../lib/papers.js';
 import { CITATION_STYLES, formatCitation, shareLink } from '../lib/export.js';
 import { BookmarkButton, Modal, ProvenanceBadge } from './ui.jsx';
 import { authorLine, CitationCount } from './PaperCard.jsx';
@@ -33,7 +33,7 @@ export default function PaperDetail({ paper: p, papers, edges, collections, pref
         <p className="detail-authors">{authorLine(p)}</p>
         <dl className="detail-facts">
           <div><dt>Publication</dt><dd>{p.journal || 'Not specified'}</dd></div>
-          <div><dt>Year</dt><dd>{p.year ?? 'Not specified'}</dd></div>
+          <div><dt>Published</dt><dd>{formatPubDate(p.publicationDate, p.year) || 'Not specified'}</dd></div>
           <div><dt>Publisher</dt><dd>{p.publisher || 'Not specified'}</dd></div>
           <div><dt>Volume / issue / pages</dt><dd>{[p.volume && `vol. ${p.volume}`, p.issue && `no. ${p.issue}`, p.pages && `pp. ${p.pages}`].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
           <div><dt>Open access</dt><dd>{p.openAccess ? (p.openAccess.isOa ? `Open${p.openAccess.status ? ` (${p.openAccess.status})` : ''}` : 'Not open access') : 'Not stated by the source'}{p.openAccess?.isOa && p.openAccess.url && <> · <a href={p.openAccess.url} target="_blank" rel="noopener noreferrer">free version</a></>}</dd></div>

@@ -20,6 +20,7 @@ function CollectionGaps({ papers, edges, directions, saveDirection, deleteDirect
         <label className="select"><span>Min. papers per theme</span><select value={min} onChange={(e) => setMin(Number(e.target.value))}>{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
       </div>
       <p className="results-line"><span>{gaps.length} potential direction{gaps.length === 1 ? '' : 's'} from {papers.length} papers</span></p>
+      <h2 className="sr-only">Potential research directions in your collection</h2>
       <div className="gap-list">
         {gaps.map((g, i) => {
           const saved = savedIds.has(g.id);
@@ -48,7 +49,7 @@ function CollectionGaps({ papers, edges, directions, saveDirection, deleteDirect
       )}
       <section className="method-box" aria-labelledby="method-h">
         <h2 id="method-h"><CircleHelp size={16} aria-hidden="true" /> Method and limitations</h2>
-        <div className="two-col"><div><h4>How this is calculated</h4><ol>{GAP_METHOD.map((m) => <li key={m}>{m}</li>)}</ol></div><div><h4>What it cannot tell you</h4><ul className="dots">{GAP_LIMITATIONS.map((m) => <li key={m}>{m}</li>)}</ul></div></div>
+        <div className="two-col"><div><h3>How this is calculated</h3><ol>{GAP_METHOD.map((m) => <li key={m}>{m}</li>)}</ol></div><div><h3>What it cannot tell you</h3><ul className="dots">{GAP_LIMITATIONS.map((m) => <li key={m}>{m}</li>)}</ul></div></div>
       </section>
     </>
   );

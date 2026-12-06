@@ -78,7 +78,7 @@ test('service: short queries and invalid DOIs are rejected before any request', 
 test('service: DOI lookup, 404 from all providers -> not_found, 429 -> reported', async () => {
   const ok = createMetadataService({ fetchImpl: async () => jsonRes(oaWork()) }); const r = await ok.lookupDoi('https://doi.org/10.9999/fixture.one'); assert.equal(r.paper.doi, '10.9999/fixture.one');
   const nf = createMetadataService({ fetchImpl: async () => jsonRes({}, 404) }); await assert.rejects(() => nf.lookupDoi('10.9999/none'), (e) => e.code === 'not_found');
-  const rl = createMetadataService({ fetchImpl: async () => jsonRes({}, 429) }); await assert.rejects(() => rl.lookupDoi('10.9999/none'), (e) => e.code === 'network' && /rate limiting/.test(e.message));
+  const rl = createMetadataService({ fetchImpl: async () => jsonRes({}, 429), sleep: async () => {} }); await assert.rejects(() => rl.lookupDoi('10.9999/none'), (e) => e.code === 'network' && /rate limiting/.test(e.message));
 });
 test('service: a DOI typed into search resolves through DOI lookup', async () => {
   const svc = createMetadataService({ fetchImpl: async () => jsonRes(oaWork()) }); const r = await svc.search({ text: '10.9999/fixture.one' }); assert.equal(r.total, 1); assert.equal(r.results[0].title, 'Fixture paper one');

@@ -41,7 +41,7 @@ export function validatePaperInput(f, { now = new Date() } = {}) {
 }
 
 export const emptyWorkspace = () => ({ progress: 0, extraction: {}, entries: [] });
-const base = () => ({ notes: '', tags: [], status: 'none', saved: false, collectionIds: [], cites: [], workspace: emptyWorkspace(), volume: '', issue: '', pages: '', openAccess: null, type: '', field: '', authorDetails: [], language: '', relatedIds: [], addedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+const base = () => ({ publicationDate: '', authorParts: [], notes: '', tags: [], status: 'none', saved: false, collectionIds: [], cites: [], workspace: emptyWorkspace(), volume: '', issue: '', pages: '', openAccess: null, type: '', field: '', authorDetails: [], language: '', relatedIds: [], addedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
 
 export function createManualPaper(value, { id = newId() } = {}) {
   const topic = value.topic || 'Uncategorised';
@@ -61,6 +61,7 @@ export function createPaperFromMetadata(meta, { id = newId() } = {}) {
     citations: meta.citations?.count ?? 0, citationInfo: meta.citations ? { source: meta.citations.source, retrievedAt: meta.citations.retrievedAt } : null,
     references: meta.references || { dois: [], openalexIds: [], source: null },
     externalIds: { openalex: meta.source.provider === 'openalex' ? meta.source.id : null }, source: { ...meta.source },
+    publicationDate: meta.publicationDate || '', authorParts: meta.authorParts || [],
     volume: meta.biblio?.volume || '', issue: meta.biblio?.issue || '', pages: meta.biblio?.pages || '', openAccess: meta.openAccess || null, type: meta.type || '', field: meta.field || '', authorDetails: meta.authorDetails || [], language: meta.language || '', relatedIds: meta.relatedIds || [],
   };
 }
@@ -70,7 +71,10 @@ export function applyEdit(paper, value) {
   const editedFields = new Set(paper.editedFields || []);
   if (paper.origin === 'openalex' || paper.origin === 'crossref') for (const k of ['title', 'authors', 'year', 'journal', 'publisher', 'doi', 'abstract', 'keywords', 'topic', 'volume', 'issue', 'pages']) if (JSON.stringify(paper[k]) !== JSON.stringify(value[k])) editedFields.add(k);
   const topic = value.topic || paper.topic || 'Uncategorised';
-  return { ...paper, ...value, topic, color: value.topic && value.topic !== paper.topic ? colorForTopic(topic) : paper.color, keywords: value.keywords.length ? value.keywords : [topic], editedFields: [...editedFields], updatedAt: new Date().toISOString() };
+  // Provider-derived details that would no longer match an edited value are dropped rather than left inconsistent.
+  const authorsChanged = JSON.stringify(paper.authors) !== JSON.stringify(value.authors);
+  const yearChanged = (paper.year ?? null) !== (value.year ?? null);
+  return { ...paper, ...value, authorParts: authorsChanged ? [] : paper.authorParts || [], publicationDate: yearChanged ? '' : paper.publicationDate || '', topic, color: value.topic && value.topic !== paper.topic ? colorForTopic(topic) : paper.color, keywords: value.keywords.length ? value.keywords : [topic], editedFields: [...editedFields], updatedAt: new Date().toISOString() };
 }
 
 const normTitle = (t) => (t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -131,4 +135,30 @@ export function withDefaults(p) {
   const ws = p.workspace && typeof p.workspace === 'object' ? p.workspace : {};
   return { ...b, ...p, workspace: { progress: Number.isFinite(ws.progress) ? ws.progress : 0, extraction: ws.extraction && typeof ws.extraction === 'object' ? ws.extraction : {}, entries: Array.isArray(ws.entries) ? ws.entries : [] },
     status: STATUS_IDS.includes(p.status) ? p.status : 'none', authors: Array.isArray(p.authors) ? p.authors : [], keywords: Array.isArray(p.keywords) ? p.keywords : [], tags: Array.isArray(p.tags) ? p.tags : [], collectionIds: Array.isArray(p.collectionIds) ? p.collectionIds : [], cites: Array.isArray(p.cites) ? p.cites : [] };
+}
+
+const norm = (d) => normalizeDoi(d || '');
+/**
+ * A HARD duplicate: a different record that has the same (non-sample) DOI or the same OpenAlex id. Used to block saves.
+ * Returns {paper, reason} or null. Records that merely look similar (title/author) are handled by findDuplicates as warnings.
+ */
+export function findConflict(candidate, papers) {
+  const d = norm(candidate.doi); const oa = candidate.externalIds?.openalex || null;
+  for (const p of papers) {
+    if (p.id === candidate.id || p.demo) continue;
+    if (d && norm(p.doi) === d) return { paper: p, reason: 'same DOI' };
+    if (oa && p.externalIds?.openalex === oa) return { paper: p, reason: 'same OpenAlex record' };
+  }
+  return null;
+}
+/** True when saving `next` over `prev` changes what identifies the paper (so uniqueness must be re-checked). */
+export const identityChanged = (prev, next) => !prev || norm(prev.doi) !== norm(next.doi) || (prev.externalIds?.openalex || null) !== (next.externalIds?.openalex || null);
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2022-03-14" → "14 March 2022", "2022-03" → "March 2022", "2022" → "2022". Falls back to the year, never invents precision. */
+export function formatPubDate(date, year = null) {
+  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(date || '');
+  if (!m) return year ? String(year) : '';
+  const [, y, mo, d] = m; if (!mo) return y; const name = MONTHS[Number(mo) - 1]; if (!name) return y;
+  return d ? `${Number(d)} ${name} ${y}` : `${name} ${y}`;
 }

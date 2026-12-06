@@ -37,12 +37,12 @@ Live literature search works in both modes and needs no keys.
 ## ✨ Features
 
 **Discover**
-- Search OpenAlex and Crossref by title, keywords, topic, author, journal or DOI, with year, type, field, open-access and minimum-citation filters, four sort orders, paging and abstract previews. Filters a source cannot apply are reported, never silently dropped.
+- Search OpenAlex and Crossref by keywords, title only, topic, author, journal or DOI (rate limits are retried automatically with backoff; repeat searches are cached for five minutes), with year, type, field, open-access and minimum-citation filters, four sort orders, paging and abstract previews. Filters a source cannot apply are reported, never silently dropped.
 - **DOI intelligence**: paste a DOI to see full metadata (affiliations, volume/issue/pages, open-access status), citations in **APA 7, MLA 9, Chicago and IEEE**, related publications, and save to your library.
 - **Review before import**: every field, its source and retrieval date, and any duplicates are shown before anything is saved.
 
 **Library and reading**
-- Edit, delete (with undo), duplicate detection, collections, tags, favorites, notes, bulk actions, pagination for large libraries, and statuses *To read / Currently reading / Completed / Important / Archived*.
+- Edit, delete (with undo), duplicate detection (same DOI or OpenAlex record is **blocked** everywhere, including edits; similar titles only warn), collections, tags, favorites, notes, bulk actions, pagination for large libraries, and statuses *To read / Currently reading / Completed / Important / Archived*.
 - **Reading workspace**: progress, a structured extraction template (problem, objectives, questions, framework, design, participants, sampling, instruments, analysis, findings, strengths, limitations, recommendations, opportunities), highlights and quotations with page numbers. Export as Markdown, PDF or JSON.
 - Provenance badges separate provider metadata, your own entries and sample records.
 
@@ -205,6 +205,7 @@ PaperTrail/                    (app folder)
 
 ## ⚠️ Known limitations
 
+- **Author names.** Crossref supplies given and family names, which are used exactly. OpenAlex supplies one display string, so surnames are inferred (particles such as *van der* and suffixes such as *Jr.* are kept together). Names written family-first (common in some regions) can still be misread; correct them in Edit and the citation follows.
 - **Citation links depend on provider data.** OpenAlex exposes reference lists broadly; Crossref only when the publisher deposited them. Papers without that data have no verified links. Shared-author links match normalised names, which are not disambiguated, so they can join different people with the same name.
 - **Gap analysis works on a sample.** The topic explorer analyses up to 120 retrieved works and only their titles, keywords and abstracts, using keyword patterns for methods, populations and places. It misses synonyms and can misread negation. A missing combination is a prompt to verify, never evidence of a gap.
 - **Auto-detected matrix cells are heuristics.** They are always labelled and are meant to be checked or overwritten.

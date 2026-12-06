@@ -145,3 +145,14 @@ Run `npm test` for the logic and handler tests. The handler is also exercised ov
 
 ### Test coverage added in 2.0
 Provider filters and fallback warnings, new normalisation fields, IEEE and volume/issue/pages citations, workspace validation, corpus analysis and gap rules, matrix cell priority and filters, author-link rules, XLSX/ZIP/PDF structure, JSON round trips and hostile input, assistant prompt fencing, verification (including a Unicode regression), handler auth/rate limit/error mapping, password recovery. Browser checks (headless Chromium against the real bundle with mocked providers) covered discovery filters, DOI card, workspace persistence, matrix exports opened with openpyxl and `pdftotext`, analytics, topic gap analysis, the assistant, JSON import and responsive overflow on every route.
+
+
+---
+
+## 10. Reliability and integrity rules (3.2)
+
+- **A library is never silently replaced.** If the stored local library is corrupt or written by a newer version, `repo/local.js` first copies the untouched bytes to `pt.v3.recovered.<timestamp>`, tells the user, and only then starts a fresh library. If the copy cannot be written, nothing is replaced.
+- **One record per DOI / OpenAlex id.** Enforced three times: in the UI hook (clear message, dialog stays open), in the local repository (atomic batches), and in Postgres (unique indexes). Records that already contain older duplicates stay editable because only a *change of identity* is re-checked.
+- **Provider text is cleaned at the boundary** (`metadata/normalize.js`): markup and entities are stripped from titles, journals, names and abstracts; links are kept only if `http(s)`. Encoded markup becomes inert literal text.
+- **Dates and names keep their precision.** `publicationDate` stores year, year-month or full date exactly as the provider gave it; Crossref `given`/`family` are stored as `authorParts` and used verbatim in citations. A stored part is trusted only while it still matches the displayed author string; editing authors or year drops stale derived data.
+- **Search resilience.** `metadata/http.js` retries 429/502/503/504 up to twice (Retry-After honoured, capped at 4 s), never retries 4xx/500/network errors, stops immediately when cancelled, and caches successful responses per service for five minutes (max 60 entries; failures are never cached).

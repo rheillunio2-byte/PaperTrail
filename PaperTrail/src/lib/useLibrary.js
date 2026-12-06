@@ -1,7 +1,7 @@
 // Library state + actions. Updates are optimistic; if persistence fails the change is rolled back and the error shown.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { userMessage } from './errors.js';
-import { newId } from './papers.js';
+import { newId, findConflict, identityChanged } from './papers.js';
 
 const emptyDb = { papers: [], collections: [], directions: [], matrices: [], activity: [], prefs: { theme: 'system', citationStyle: 'apa' } };
 
@@ -14,9 +14,9 @@ export function useLibrary(repo, notify) {
 
   const load = useCallback(async () => {
     setStatus('loading'); setError(null);
-    try { const d = await repoRef.current.load(); setDb({ ...emptyDb, ...d }); setStatus('ready'); }
+    try { const d = await repoRef.current.load(); setDb({ ...emptyDb, ...d }); setStatus('ready'); (d.notices || []).forEach((n) => notify(n, null, 'error')); }
     catch (e) { setError(userMessage(e)); setStatus('error'); }
-  }, []);
+  }, [notify]);
   useEffect(() => { setDb(emptyDb); load(); }, [repo, load]);
 
   /** Apply `next` immediately, run `work`, and restore the previous state if it throws. Returns true on success. */
@@ -33,10 +33,17 @@ export function useLibrary(repo, notify) {
 
   const A = {
     reload: load,
-    addPaper: (p) => commit((d) => ({ ...d, papers: [p, ...d.papers] }), (r) => r.savePaper(p), 'Could not add the paper.').then((ok) => { if (ok) log(`Added “${p.title}”`); return ok; }),
-    addMany: (list) => commit((d) => ({ ...d, papers: [...list, ...d.papers] }), (r) => r.savePapers(list), 'Could not import.').then((ok) => { if (ok) log(`Imported ${list.length} paper${list.length === 1 ? '' : 's'}`); return ok; }),
+    addPaper: (p) => { const c = findConflict(p, ref.current.papers); if (c) { notify(`Already in your library: “${c.paper.title}” (${c.reason}).`, null, 'error'); return Promise.resolve(false); } return A.addPaperUnchecked(p); },
+    addPaperUnchecked: (p) => commit((d) => ({ ...d, papers: [p, ...d.papers] }), (r) => r.savePaper(p), 'Could not add the paper.').then((ok) => { if (ok) log(`Added “${p.title}”`); return ok; }),
+    addMany: (all) => {
+      const seen = []; const list = all.filter((p) => { if (findConflict(p, [...ref.current.papers, ...seen])) return false; seen.push(p); return true; });
+      if (all.length - list.length) notify(`${all.length - list.length} paper${all.length - list.length === 1 ? ' was' : 's were'} skipped because ${all.length - list.length === 1 ? 'it is' : 'they are'} already in your library.`);
+      if (!list.length) return Promise.resolve(false);
+      return commit((d) => ({ ...d, papers: [...list, ...d.papers] }), (r) => r.savePapers(list), 'Could not import.').then((ok) => { if (ok) log(`Imported ${list.length} paper${list.length === 1 ? '' : 's'}`); return ok; });
+    },
     updatePaper: (id, fn, failMsg = 'Could not save your changes.') => {
       const cur = ref.current.papers.find((p) => p.id === id); if (!cur) return Promise.resolve(false); const nextP = { ...fn(cur), updatedAt: new Date().toISOString() };
+      if (identityChanged(cur, nextP)) { const c = findConflict(nextP, ref.current.papers); if (c) { notify(`Not saved: “${c.paper.title}” already has ${c.reason === 'same DOI' ? 'that DOI' : 'that record'}.`, null, 'error'); return Promise.resolve(false); } }
       return commit((d) => ({ ...d, papers: d.papers.map((p) => (p.id === id ? nextP : p)) }), (r) => r.savePaper(nextP), failMsg);
     },
     deletePapers: async (ids) => {

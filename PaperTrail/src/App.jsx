@@ -85,7 +85,7 @@ export default function App() {
   const saveEdit = async (value, cites) => { const ok = await lib.updatePaper(dialog.paper.id, (p) => ({ ...applyEdit(p, value), cites })); if (ok) notify('Changes saved'); return ok; };
   const importMeta = async (meta, cols = []) => { const p = createPaperFromMetadata(meta); p.collectionIds = cols; const ok = await lib.addPaper(p); if (ok) notify('Paper added to your library'); return ok; };
   const importBib = async (entries) => {
-    const list = entries.map((e) => { const v = validatePaperInput({ ...e, authors: e.authors.join('; '), topic: '', tags: '' }); return v.ok ? createManualPaper(v.value) : null; }).filter(Boolean);
+    const list = entries.map((e) => { const v = validatePaperInput({ ...e, authors: e.authors.join('; '), topic: '', tags: '' }); if (!v.ok) return null; const p = createManualPaper(v.value); p.publicationDate = e.publicationDate || ''; return p; }).filter(Boolean);
     const ok = await lib.addMany(list); if (ok) { notify(`Imported ${list.length} paper${list.length === 1 ? '' : 's'}`); go('library'); } return ok;
   };
   const confirmDelete = (ids, after) => { const n = ids.length; setDialog({ type: 'confirm', title: n === 1 ? 'Delete this paper?' : `Delete ${n} papers?`, body: n === 1 ? `“${papers.find((p) => p.id === ids[0])?.title}” will be removed from your library, collections and notes. You can undo right after.` : `${n} papers will be removed from your library, collections and notes. You can undo right after.`, run: async () => { if (await lib.deletePapers(ids)) { after?.(); setSelectedId(null); } } }); };

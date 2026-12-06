@@ -8,7 +8,7 @@ import { doiUrl, isValidDoi } from '../lib/doi.js';
 import { FIELDS } from '../lib/metadata/openalex.js';
 import { logSearch } from '../lib/searchlog.js';
 
-const MODES = [['keyword', 'Title, keywords or topic'], ['author', 'Author'], ['doi', 'DOI']];
+const MODES = [['keyword', 'Keywords or topic'], ['title', 'Title only'], ['author', 'Author'], ['doi', 'DOI']];
 const PROVIDERS = [['', 'Auto (OpenAlex, then Crossref)'], ['openalex', 'OpenAlex only'], ['crossref', 'Crossref only']];
 const SORTS = [['relevance', 'Relevance'], ['newest', 'Newest first'], ['oldest', 'Oldest first'], ['cited', 'Most cited']];
 const TYPES = [['', 'Any type'], ['article', 'Journal article'], ['review', 'Review'], ['preprint', 'Preprint'], ['book', 'Book'], ['chapter', 'Book chapter'], ['dissertation', 'Dissertation']];
@@ -54,7 +54,7 @@ export default function Discover({ service, papers, seed, onReview, onOpen, noti
       <header className="page-head"><p className="eyebrow"><span className="rule" />Academic literature</p><h1>Discover papers</h1><p className="lede">Search real publication records from OpenAlex and Crossref by topic, title, author, journal or DOI. Review the metadata, then add what you want to your library.</p></header>
       <form className="toolbar discover-form" role="search" onSubmit={submit}>
         <label className="searchbox"><Search size={18} aria-hidden="true" /><span className="sr-only">Search the academic literature</span>
-          <input id="discover-search" value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === 'author' ? 'Author name, e.g. Ada Lovelace' : mode === 'doi' ? '10.1000/xyz123 or https://doi.org/…' : 'Title, topic or keywords'} /></label>
+          <input id="discover-search" value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === 'author' ? 'Author name, e.g. Ada Lovelace' : mode === 'title' ? 'Words from the paper title' : mode === 'doi' ? '10.1000/xyz123 or https://doi.org/…' : 'Title, topic or keywords'} /></label>
         <label className="select"><span>Search by</span><select value={mode} onChange={(e) => setMode(e.target.value)}>{MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         {mode !== 'doi' && <label className="select"><span>Sort</span><select value={sort} onChange={(e) => { setSort(e.target.value); rerun({ sort: e.target.value }); }}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>}
         {mode !== 'doi' && <button type="button" className={`btn btn-ghost ${showFilters ? 'is-on' : ''}`} aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}><SlidersHorizontal size={15} />Filters{activeCount ? ` (${activeCount})` : ''}</button>}
@@ -93,7 +93,7 @@ export default function Discover({ service, papers, seed, onReview, onOpen, noti
                 return (
                   <li key={key} className="result-card">
                     <div className="result-main">
-                      <h3>{m.title}</h3>
+                      <h2>{m.title}</h2>
                       <p className="byline">{authorLine(m)}</p>
                       {m.authorDetails?.[0]?.affiliations?.[0] && <p className="small muted">{m.authorDetails[0].name}: {m.authorDetails[0].affiliations[0]}{m.authorDetails.length > 1 ? ' …' : ''}</p>}
                       <p className="journal">{[m.journal, m.year, m.publisher].filter(Boolean).join(' · ') || 'Publication details not provided'}</p>

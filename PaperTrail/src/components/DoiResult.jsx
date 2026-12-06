@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Download, ExternalLink, Check } from 'lucide-react';
 import { ErrorNotice, Spinner, ProvenanceBadge } from './ui.jsx';
 import { CITATION_STYLES, formatCitation } from '../lib/export.js';
-import { createPaperFromMetadata, authorLine, findDuplicates } from '../lib/papers.js';
+import { createPaperFromMetadata, authorLine, findDuplicates, formatPubDate } from '../lib/papers.js';
 import { doiUrl } from '../lib/doi.js';
 import { userMessage } from '../lib/errors.js';
 
@@ -22,7 +22,7 @@ export default function DoiResult({ meta, papers, service, onReview, onOpen, not
       <h2>{meta.title}</h2><p className="byline">{authorLine(meta)}</p>
       {meta.authorDetails?.some((a) => a.affiliations.length) && <details className="small"><summary>Author affiliations</summary><ul>{meta.authorDetails.filter((a) => a.affiliations.length).map((a) => <li key={a.name}><b>{a.name}</b>: {a.affiliations.join('; ')}</li>)}</ul></details>}
       <dl className="detail-facts">
-        <div><dt>Journal</dt><dd>{meta.journal || 'Not provided'}</dd></div><div><dt>Year</dt><dd>{meta.year ?? 'Not provided'}</dd></div><div><dt>Publisher</dt><dd>{meta.publisher || 'Not provided'}</dd></div>
+        <div><dt>Journal</dt><dd>{meta.journal || 'Not provided'}</dd></div><div><dt>Published</dt><dd>{formatPubDate(meta.publicationDate, meta.year) || 'Not provided'}</dd></div><div><dt>Publisher</dt><dd>{meta.publisher || 'Not provided'}</dd></div>
         <div><dt>Volume / issue / pages</dt><dd>{[meta.biblio?.volume && `vol. ${meta.biblio.volume}`, meta.biblio?.issue && `no. ${meta.biblio.issue}`, meta.biblio?.pages && `pp. ${meta.biblio.pages}`].filter(Boolean).join(', ') || 'Not provided'}</dd></div>
         <div><dt>DOI</dt><dd className="mono">{meta.doi || 'Not provided'}</dd></div><div><dt>Type / field</dt><dd>{[meta.type, meta.field].filter(Boolean).join(' · ') || 'Not provided'}</dd></div>
         <div><dt>Open access</dt><dd>{meta.openAccess ? (meta.openAccess.isOa ? `Open${meta.openAccess.status ? ` (${meta.openAccess.status})` : ''}` : 'Not open access') : `Not stated by ${SRC[meta.source.provider]}`}{meta.openAccess?.isOa && meta.openAccess.url && <> · <a href={meta.openAccess.url} target="_blank" rel="noopener noreferrer">free version</a></>}</dd></div>

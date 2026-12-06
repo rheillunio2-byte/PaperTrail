@@ -5,8 +5,8 @@ import { createCrossref } from './crossref.js';
 import { ServiceError } from '../errors.js';
 import { isValidDoi, normalizeDoi } from '../doi.js';
 
-export function createMetadataService({ providers, fetchImpl, mailto } = {}) {
-  const list = providers || [createOpenAlex({ fetchImpl, mailto }), createCrossref({ fetchImpl, mailto })];
+export function createMetadataService({ providers, fetchImpl, mailto, sleep, retry } = {}) {
+  const list = providers || [createOpenAlex({ fetchImpl, mailto, sleep, retry }), createCrossref({ fetchImpl, mailto, sleep, retry })];
   const pick = (id) => (id ? list.filter((p) => p.id === id) : list);
 
   /** Try providers in order; fall back on failure and report which ones failed (never silently). */
@@ -23,15 +23,15 @@ export function createMetadataService({ providers, fetchImpl, mailto } = {}) {
 
   return {
     providers: list.map((p) => p.id),
-    /** mode: 'keyword' | 'author'. filters: {author, yearFrom, yearTo, type, openAccess, minCitations, field, journal}. sort: relevance|newest|oldest|cited.
+    /** mode: 'keyword' | 'title' | 'author'. filters: {author, yearFrom, yearTo, type, openAccess, minCitations, field, journal}. sort: relevance|newest|oldest|cited.
      *  Returns {results,total,page,perPage,provider,retrievedAt,warnings}. Filters a provider cannot apply are reported in `warnings`, never silently dropped. */
     async search({ text, mode = 'keyword', filters = {}, sort = 'relevance', page = 1, perPage = 20, provider, signal } = {}) {
       const t = (text || '').trim();
-      const f = { ...filters }; if (mode === 'author' && t) f.author = t;
+      const f = { ...filters }; if (mode === 'author' && t) f.author = t; if (mode === 'title' && t) f.title = t;
       const hasFilter = Object.values(f).some((v) => v !== undefined && v !== '' && v !== null && v !== false);
       if (t.length < 2 && !hasFilter) throw new ServiceError('Enter at least two characters or choose a filter to search.', { code: 'bad_input' });
-      if (t && mode !== 'author' && isValidDoi(t)) { const r = await this.lookupDoi(t, { provider, signal }); return { results: [r.paper], total: 1, page: 1, perPage, provider: r.paper.source.provider, retrievedAt: r.paper.source.retrievedAt, warnings: r.warnings }; }
-      const query = mode === 'author' ? '' : t;
+      if (t && mode === 'keyword' && isValidDoi(t)) { const r = await this.lookupDoi(t, { provider, signal }); return { results: [r.paper], total: 1, page: 1, perPage, provider: r.paper.source.provider, retrievedAt: r.paper.source.retrievedAt, warnings: r.warnings }; }
+      const query = mode === 'author' || mode === 'title' ? '' : t;
       return firstOk(provider, async (p) => {
         const r = await p.search({ query, filters: f, sort, page, perPage, signal });
         const ignored = Object.entries(f).filter(([k, v]) => v !== undefined && v !== '' && v !== null && v !== false && p.supports && p.supports[k] === false).map(([k]) => k);

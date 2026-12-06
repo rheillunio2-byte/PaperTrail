@@ -1,6 +1,7 @@
 // Browser-only persistence (default; works with no account). One versioned JSON document in localStorage.
 import { makeDemoPapers, demoCollections } from '../../data/seed.js';
-import { withDefaults } from '../papers.js';
+import { withDefaults, findConflict, identityChanged } from '../papers.js';
+import { ServiceError } from '../errors.js';
 
 const KEY = 'pt.v3';
 const empty = () => ({ version: 3, papers: [], collections: [], directions: [], matrices: [], activity: [], prefs: { theme: 'system', citationStyle: 'apa' }, seeded: false });
@@ -26,16 +27,39 @@ export function createLocalRepo(storage = globalThis.localStorage) {
     const dirs = getLegacy('pt.directions', []); db.directions = []; db.legacyDirections = Array.isArray(dirs) ? dirs : [];
     return db;
   }
-  const state = () => { let db = read(); if (!db) { db = migrate(); write(db); } return db; };
+  // Never overwrite data we could not understand. If a stored library exists but is unreadable, corrupt or from a newer
+  // version, keep an untouched copy under a recovery key BEFORE starting from a fresh library, and tell the user.
+  const notices = [];
+  function quarantine(raw, why) {
+    const key = `${KEY}.recovered.${new Date().toISOString().replace(/[:.]/g, '-')}`;
+    try { storage.setItem(key, raw); notices.push(`Your saved library could not be read (${why}). An untouched copy was kept in this browser under "${key}" and a fresh library was started.`); }
+    catch { notices.push(`Your saved library could not be read (${why}) and a backup copy could not be kept (storage is full). Nothing was overwritten yet; free up space and reload.`); throw new Error('Saved library is unreadable and could not be backed up.'); }
+  }
+  function checkUnique(papers, p) {
+    if (!identityChanged(papers.find((x) => x.id === p.id), p)) return;
+    const c = findConflict(p, papers);
+    if (c) throw new ServiceError(`“${c.paper.title}” is already in your library (${c.reason}).`, { code: 'conflict' });
+  }
+  const state = () => {
+    let db = read();
+    if (!db) {
+      const raw = storage.getItem(KEY);
+      if (raw != null && raw !== '') { let why = 'invalid data'; try { const v = JSON.parse(raw); why = v && typeof v.version === 'number' && v.version > 3 ? 'it was saved by a newer version of PaperTrail' : 'unsupported format'; } catch { why = 'the stored data is corrupt'; } quarantine(raw, why); }
+      db = migrate(); write(db);
+    }
+    return db;
+  };
   const mutate = (fn) => { const db = state(); fn(db); write(db); return db; };
 
   return {
     mode: 'local',
-    async load() { const { papers, collections, directions, activity, prefs, matrices } = state(); return { papers: papers.map(withDefaults), collections, directions, activity, prefs, matrices: matrices || [] }; },
+    async load() { const { papers, collections, directions, activity, prefs, matrices } = state(); const n = notices.splice(0); return { notices: n, papers: papers.map(withDefaults), collections, directions, activity, prefs, matrices: matrices || [] }; },
     async saveMatrix(m) { mutate((db) => { db.matrices = db.matrices || []; const i = db.matrices.findIndex((x) => x.id === m.id); if (i >= 0) db.matrices[i] = m; else db.matrices.push(m); }); return m; },
     async deleteMatrix(id) { mutate((db) => { db.matrices = (db.matrices || []).filter((m) => m.id !== id); }); },
-    async savePaper(p) { mutate((db) => { const i = db.papers.findIndex((x) => x.id === p.id); if (i >= 0) db.papers[i] = p; else db.papers.unshift(p); }); return p; },
-    async savePapers(list) { mutate((db) => { list.forEach((p) => { const i = db.papers.findIndex((x) => x.id === p.id); if (i >= 0) db.papers[i] = p; else db.papers.unshift(p); }); }); return list; },
+    // The same hard-duplicate rule the cloud database enforces with unique indexes: one record per DOI / OpenAlex id.
+    // An unchanged identity is always allowed, so libraries that already contain older duplicates can still be edited.
+    async savePaper(p) { mutate((db) => { checkUnique(db.papers, p); const i = db.papers.findIndex((x) => x.id === p.id); if (i >= 0) db.papers[i] = p; else db.papers.unshift(p); }); return p; },
+    async savePapers(list) { mutate((db) => { const staged = [...db.papers]; list.forEach((p) => { checkUnique(staged, p); const i = staged.findIndex((x) => x.id === p.id); if (i >= 0) staged[i] = p; else staged.unshift(p); }); db.papers = staged; }); return list; },
     async deletePapers(ids) { const set = new Set(ids); mutate((db) => { db.papers = db.papers.filter((p) => !set.has(p.id)); db.papers.forEach((p) => { p.cites = (p.cites || []).filter((c) => !set.has(c)); }); }); },
     async saveCollection(c) { mutate((db) => { const i = db.collections.findIndex((x) => x.id === c.id); if (i >= 0) db.collections[i] = c; else db.collections.push(c); }); return c; },
     async deleteCollection(id) { mutate((db) => { db.collections = db.collections.filter((c) => c.id !== id); db.papers.forEach((p) => { p.collectionIds = (p.collectionIds || []).filter((c) => c !== id); }); }); },

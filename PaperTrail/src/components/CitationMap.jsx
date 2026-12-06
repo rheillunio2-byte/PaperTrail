@@ -104,20 +104,20 @@ export default function CitationMap({ papers, edges, selectedId, onSelect, onOpe
           {activePaper ? (
             <>
               <span className="topic-tag" style={{ '--accent': (CLUSTERS[activePaper.color] || CLUSTERS.sage).color }}><i />{activePaper.topic}</span>
-              <h3>{activePaper.title}</h3>
+              <h2>{activePaper.title}</h2>
               <p className="muted small">{authorLine(activePaper)} · {activePaper.year ?? 'n.d.'}</p>
               <dl className="panel-facts"><div><dt>DOI</dt><dd className="mono">{activePaper.doi || 'Not provided'}</dd></div><div><dt>Citations</dt><dd>{activePaper.citationInfo ? `${activePaper.citations.toLocaleString()} (${activePaper.citationInfo.source}, ${activePaper.citationInfo.retrievedAt?.slice(0, 10)})` : activePaper.demo ? 'Sample value, not real' : 'Not available'}</dd></div></dl>
               {activePaper.abstract && !activePaper.demo ? <p className="abstract-preview">{activePaper.abstract.length > 260 ? `${activePaper.abstract.slice(0, 260).trim()}…` : activePaper.abstract}</p> : <p className="muted small">No abstract stored.</p>}
               {(activePaper.doi && !activePaper.demo) || (activePaper.url && !activePaper.demo) ? <a className="link-btn" href={activePaper.doi ? `https://doi.org/${activePaper.doi}` : activePaper.url} target="_blank" rel="noopener noreferrer">Source link ↗</a> : null}
               <p className="map-stat"><b>{nb.references.length}</b> referenced in collection · <b>{nb.citedBy.length}</b> cited by collection{nb.related.length ? <> · <b>{nb.related.length}</b> keyword-related</> : null}{nb.sharedAuthors.length ? <> · <b>{nb.sharedAuthors.length}</b> sharing an author name</> : null}</p>
               {[['References (this paper cites)', nb.references], ['Cited by (in your collection)', nb.citedBy], ['Shares an author name (not a citation)', nb.sharedAuthors], ['Related by keywords (not a citation)', nb.related]].map(([label, ids]) => ids.length > 0 && (
-                <div key={label} className="nb-group"><h4>{label}</h4><ul>{ids.map((id) => { const q = byId.get(id); const e = edges.find((x) => (x.from === id || x.to === id) && (x.from === activePaper.id || x.to === activePaper.id)); return q && <li key={id}><button type="button" onClick={() => onSelect(id)}>{q.title}</button><small>{BASIS_LABEL[e?.basis] || ''}</small></li>; })}</ul></div>
+                <div key={label} className="nb-group"><h3>{label}</h3><ul>{ids.map((id) => { const q = byId.get(id); const e = edges.find((x) => (x.from === id || x.to === id) && (x.from === activePaper.id || x.to === activePaper.id)); return q && <li key={id}><button type="button" onClick={() => onSelect(id)}>{q.title}</button><small>{BASIS_LABEL[e?.basis] || ''}</small></li>; })}</ul></div>
               ))}
               <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpen(activePaper)}>Open paper <ArrowUpRight size={14} /></button>
             </>
           ) : <p className="muted small">Hover or select a paper to see how it connects to the rest of your collection.</p>}
           <div className="legend">
-            <h4>Legend</h4>
+            <h2>Legend</h2>
             <ul>
               {Object.values(CLUSTERS).map((c) => <li key={c.label}><i className="dot" style={{ background: c.color }} />{c.label}</li>)}
               <li><svg width="30" height="10" aria-hidden="true"><path d="M0 5H24" stroke="#1f4d3a" strokeWidth="2.4" /><path d="M24 1L30 5L24 9z" fill="#1f4d3a" /></svg>Verified citation (provider reference list)</li>

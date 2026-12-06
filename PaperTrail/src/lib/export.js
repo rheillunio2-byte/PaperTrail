@@ -2,18 +2,21 @@
 // Formatters never invent data: missing fields are reported via `missing` and rendered with an explicit marker.
 import { isValidDoi, normalizeDoi } from './doi.js';
 import { splitList } from './papers.js';
+import { splitName, authorPartsOf } from './names.js';
 
 const stripAccents = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 
 // ---------- author handling ----------
-export function parseAuthor(name) {
-  const n = (name || '').trim(); if (!n) return { given: '', family: '' };
-  if (n.includes(',')) { const [family, given] = n.split(/,(.*)/s); return { family: family.trim(), given: (given || '').trim() }; }
-  const parts = n.split(/\s+/); const family = parts.pop(); return { given: parts.join(' '), family };
-}
+/** Kept for callers and tests: {given, family}. Prefer authorPartsOf(paper) when a paper is available. */
+export function parseAuthor(name) { const { given, family } = splitName(name); return { given, family }; }
 const initials = (given) => given.split(/[\s-]+/).filter(Boolean).map((g) => `${g[0].toUpperCase()}.`).join(' ');
 
 // ---------- BibTeX ----------
+const MONTH_WORDS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const MONTH_TOKENS = new Map([...MONTH_WORDS.flatMap((w, i) => [[w, i + 1], [w.slice(0, 3), i + 1]]), ['sept', 9]]);
+/** BibTeX month: macro (mar), full name (March) or number (3) → 1..12, else null. Only exact names/abbreviations are accepted. */
+export function parseBibMonth(v) { const s = String(v ?? '').trim().toLowerCase().replace(/[{}.]/g, ''); if (/^\d{1,2}$/.test(s)) { const n = Number(s); return n >= 1 && n <= 12 ? n : null; } return MONTH_TOKENS.get(s) ?? null; }
+const BIB_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const bibEscape = (s) => String(s ?? '').replace(/([&%$#_{}])/g, '\\$1').replace(/\n+/g, ' ');
 export function bibKey(p, used = new Set()) {
   const fam = stripAccents(parseAuthor(p.authors?.[0]).family || 'anon').replace(/[^A-Za-z0-9]/g, '').toLowerCase() || 'anon';
@@ -23,8 +26,8 @@ export function bibKey(p, used = new Set()) {
 export function toBibtex(papers) {
   const used = new Set();
   return papers.map((p) => {
-    const f = [['title', `{${bibEscape(p.title)}}`], p.authors?.length ? ['author', `{${p.authors.map((a) => { const { given, family } = parseAuthor(a); return given ? `${bibEscape(family)}, ${bibEscape(given)}` : bibEscape(family); }).join(' and ')}}`] : null,
-      p.year ? ['year', `{${p.year}}`] : null, p.journal ? ['journal', `{${bibEscape(p.journal)}}`] : null, p.volume ? ['volume', `{${bibEscape(p.volume)}}`] : null, p.issue ? ['number', `{${bibEscape(p.issue)}}`] : null, p.pages ? ['pages', `{${bibEscape(p.pages.replace('–', '--'))}}`] : null, p.publisher ? ['publisher', `{${bibEscape(p.publisher)}}`] : null,
+    const f = [['title', `{${bibEscape(p.title)}}`], p.authors?.length ? ['author', `{${authorPartsOf(p).map((a) => (a.literal ? `{${bibEscape(a.family)}}` : a.given ? `${bibEscape(a.family)}${a.suffix ? `, ${a.suffix}` : ''}, ${bibEscape(a.given)}` : bibEscape(a.family))).join(' and ')}}`] : null,
+      p.year ? ['year', `{${p.year}}`] : null, /^\d{4}-\d{2}/.test(p.publicationDate || '') && p.publicationDate.startsWith(String(p.year)) ? ['month', BIB_MONTHS[Number(p.publicationDate.slice(5, 7)) - 1]] : null, p.journal ? ['journal', `{${bibEscape(p.journal)}}`] : null, p.volume ? ['volume', `{${bibEscape(p.volume)}}`] : null, p.issue ? ['number', `{${bibEscape(p.issue)}}`] : null, p.pages ? ['pages', `{${bibEscape(p.pages.replace('–', '--'))}}`] : null, p.publisher ? ['publisher', `{${bibEscape(p.publisher)}}`] : null,
       p.doi ? ['doi', `{${p.doi}}`] : null, p.url ? ['url', `{${p.url}}`] : null, p.keywords?.length ? ['keywords', `{${bibEscape(p.keywords.join(', '))}}`] : null, p.abstract ? ['abstract', `{${bibEscape(p.abstract)}}`] : null].filter(Boolean);
     return `@${p.journal ? 'article' : 'misc'}{${bibKey(p, used)},\n${f.map(([k, v]) => `  ${k} = ${v}`).join(',\n')}\n}`;
   }).join('\n\n') + (papers.length ? '\n' : '');
@@ -51,16 +54,17 @@ export function parseBibtex(text) {
     if (!fields.title) { skipped++; continue; }
     const authors = fields.author ? fields.author.split(/\s+and\s+/i).map((a) => { const { given, family } = parseAuthor(a); return [given, family].filter(Boolean).join(' '); }).filter(Boolean) : [];
     const yr = parseInt(fields.year, 10);
-    entries.push({ title: fields.title, authors, year: Number.isInteger(yr) ? yr : '', journal: fields.journal || fields.booktitle || '', volume: fields.volume || '', issue: fields.number || '', pages: (fields.pages || '').replace(/--+/g, '–'), publisher: fields.publisher || '', doi: fields.doi && isValidDoi(fields.doi) ? normalizeDoi(fields.doi) : '', url: fields.url || '', keywords: splitList(fields.keywords || ''), abstract: fields.abstract || '' });
+    const mo = parseBibMonth(fields.month);
+    entries.push({ publicationDate: Number.isInteger(yr) && mo ? `${yr}-${String(mo).padStart(2, '0')}` : '', title: fields.title, authors, year: Number.isInteger(yr) ? yr : '', journal: fields.journal || fields.booktitle || '', volume: fields.volume || '', issue: fields.number || '', pages: (fields.pages || '').replace(/--+/g, '–'), publisher: fields.publisher || '', doi: fields.doi && isValidDoi(fields.doi) ? normalizeDoi(fields.doi) : '', url: fields.url || '', keywords: splitList(fields.keywords || ''), abstract: fields.abstract || '' });
   }
   return { entries, skipped };
 }
 
 // ---------- CSV ----------
-export const CSV_COLUMNS = ['title', 'authors', 'year', 'journal', 'volume', 'issue', 'pages', 'publisher', 'doi', 'open_access', 'topic', 'keywords', 'tags', 'status', 'citations', 'citation_source', 'citations_retrieved', 'metadata_source', 'url', 'notes'];
+export const CSV_COLUMNS = ['title', 'authors', 'year', 'publication_date', 'journal', 'volume', 'issue', 'pages', 'publisher', 'doi', 'open_access', 'topic', 'keywords', 'tags', 'status', 'citations', 'citation_source', 'citations_retrieved', 'metadata_source', 'url', 'notes'];
 const csvCell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; /* neutralise spreadsheet formula injection */ return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export function toCsv(papers) {
-  const rows = papers.map((p) => [p.title, (p.authors || []).join('; '), p.year ?? '', p.journal, p.volume || '', p.issue || '', p.pages || '', p.publisher, p.doi, p.openAccess ? (p.openAccess.isOa ? `open (${p.openAccess.status || 'status unknown'})` : 'closed') : '', p.topic, (p.keywords || []).join('; '), (p.tags || []).join('; '), p.status, p.citationInfo ? p.citations : '', p.citationInfo?.source || '', p.citationInfo?.retrievedAt || '', p.source?.provider || p.origin, p.url, p.notes]);
+  const rows = papers.map((p) => [p.title, (p.authors || []).join('; '), p.year ?? '', p.publicationDate || '', p.journal, p.volume || '', p.issue || '', p.pages || '', p.publisher, p.doi, p.openAccess ? (p.openAccess.isOa ? `open (${p.openAccess.status || 'status unknown'})` : 'closed') : '', p.topic, (p.keywords || []).join('; '), (p.tags || []).join('; '), p.status, p.citationInfo ? p.citations : '', p.citationInfo?.source || '', p.citationInfo?.retrievedAt || '', p.source?.provider || p.origin, p.url, p.notes]);
   return `${[CSV_COLUMNS, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 
@@ -69,7 +73,7 @@ const MISSING = '[missing]';
 function parts(p) {
   const missing = []; const need = (ok, label) => { if (!ok) missing.push(label); };
   need(p.authors?.length, 'authors'); need(p.year, 'year'); need(p.journal, 'journal / source');
-  return { missing, authors: (p.authors || []).map(parseAuthor) };
+  return { missing, authors: authorPartsOf(p) };
 }
 const ensureDot = (s) => (/[.?!]$/.test(s) ? s : `${s}.`);
 const doiTail = (p) => (p.doi ? ` https://doi.org/${normalizeDoi(p.doi)}` : '');
@@ -78,7 +82,7 @@ const vi = (p, tpl) => { const v = (p.volume || '').trim(), i = (p.issue || '').
 const pg = (p) => (p.pages || '').trim();
 export function formatApa(p) {
   const { missing, authors } = parts(p);
-  const names = authors.map((a) => (a.given ? `${a.family}, ${initials(a.given)}` : a.family));
+  const names = authors.map((a) => (a.given ? `${a.family}, ${initials(a.given)}` : a.family) + (a.suffix ? `, ${a.suffix}` : ''));
   const list = names.length === 0 ? '' : names.length === 1 ? names[0] : names.length <= 20 ? `${names.slice(0, -1).join(', ')}, & ${names[names.length - 1]}` : `${names.slice(0, 19).join(', ')}, … ${names[names.length - 1]}`;
   const src = [p.journal || null, vi(p, (v, i) => `${v}${i ? `(${i})` : ''}`) || null, pg(p) || null].filter(Boolean);
   const srcText = src.length ? `${src.join(', ')}.` : `${MISSING}.`;
@@ -87,14 +91,14 @@ export function formatApa(p) {
 }
 export function formatMla(p) {
   const { missing, authors } = parts(p); let a = '';
-  if (authors.length === 1) a = authors[0].given ? `${authors[0].family}, ${authors[0].given}` : authors[0].family;
-  else if (authors.length === 2) a = `${authors[0].family}, ${authors[0].given}, and ${authors[1].given} ${authors[1].family}`;
-  else if (authors.length > 2) a = `${authors[0].family}, ${authors[0].given}, et al`;
+  if (authors.length === 1) a = (authors[0].given ? `${authors[0].family}, ${authors[0].given}` : authors[0].family) + (authors[0].suffix ? `, ${authors[0].suffix}` : '');
+  else if (authors.length === 2) a = `${[authors[0].family, authors[0].given].filter(Boolean).join(', ')}${authors[0].suffix ? `, ${authors[0].suffix}` : ''}, and ${[authors[1].given, authors[1].family].filter(Boolean).join(' ')}`;
+  else if (authors.length > 2) a = `${[authors[0].family, authors[0].given].filter(Boolean).join(', ')}, et al`;
   const bits = [p.journal || null, p.volume ? `vol. ${p.volume}` : null, p.issue ? `no. ${p.issue}` : null, p.year ? `${p.year}` : 'n.d.', pg(p) ? `pp. ${pg(p)}` : null, p.doi ? `https://doi.org/${normalizeDoi(p.doi)}` : null].filter(Boolean);
   return { text: `${a ? ensureDot(a) : MISSING + '.'} “${ensureDot(p.title)}” ${bits.join(', ')}.`.replace(/\.\./g, '.'), missing };
 }
 export function formatChicago(p) {
-  const { missing, authors } = parts(p); const n = authors.map((a, i) => (i === 0 ? (a.given ? `${a.family}, ${a.given}` : a.family) : [a.given, a.family].filter(Boolean).join(' ')));
+  const { missing, authors } = parts(p); const n = authors.map((a, i) => (i === 0 ? (a.given ? `${a.family}, ${a.given}` : a.family) + (a.suffix ? `, ${a.suffix}` : '') : [a.given, a.family].filter(Boolean).join(' ') + (a.suffix ? ` ${a.suffix}` : '')));
   const list = n.length === 0 ? '' : n.length === 1 ? n[0] : n.length <= 10 ? `${n.slice(0, -1).join(', ')}, and ${n[n.length - 1]}` : `${n.slice(0, 7).join(', ')}, et al`;
   const vol = p.volume ? ` ${p.volume}${p.issue ? ` (${p.issue})` : ''}` : '';
   const src = p.journal ? `${p.journal}${vol}${pg(p) ? `: ${pg(p)}` : ''}.` : `${MISSING}.`;
@@ -102,7 +106,7 @@ export function formatChicago(p) {
 }
 export function formatIeee(p) {
   const { missing, authors } = parts(p);
-  const names = authors.map((a) => (a.given ? `${initials(a.given)} ${a.family}` : a.family));
+  const names = authors.map((a) => (a.given ? `${initials(a.given)} ${a.family}` : a.family) + (a.suffix ? ` ${a.suffix}` : ''));
   const list = names.length === 0 ? '' : names.length > 6 ? `${names[0]} et al.` : names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
   const bits = [p.journal || null, p.volume ? `vol. ${p.volume}` : null, p.issue ? `no. ${p.issue}` : null, pg(p) ? `pp. ${pg(p)}` : null, p.year ? `${p.year}` : 'n.d.', p.doi ? `doi: ${normalizeDoi(p.doi)}` : null].filter(Boolean);
   return { text: `${list || MISSING}, “${p.title},” ${bits.join(', ')}.`, missing };

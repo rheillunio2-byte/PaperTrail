@@ -114,7 +114,7 @@
 .map-edge.b-demo{stroke:#8a8472;stroke-dasharray:3 3}
 .map-edge.on{stroke-dasharray:none}
 .map-canvas marker path{fill:var(--forest)}.map-canvas pattern circle{fill:var(--line)}
-.nb-group h4{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.nb-group h3{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .nb-group li{display:grid;gap:1px;padding:6px 0;border-bottom:1px solid var(--line-soft)}.nb-group li button{border:0;background:none;padding:0;text-align:left;font:500 14px/1.35 var(--serif)}.nb-group li button:hover{color:var(--forest)}.nb-group small{font-size:11px;color:var(--muted)}
 .graph-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
 .graph-filters fieldset{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:4px 12px 6px;margin:0;background:var(--paper)}.graph-filters legend{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 6px}
@@ -125,7 +125,7 @@
 .caveat{margin-top:12px;padding:8px 12px;border-left:3px solid var(--terra);background:var(--terra-tint);color:#5c3320;border-radius:4px}
 .saved-dirs li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.saved-dirs div{display:grid;gap:3px}.saved-dirs b{font:500 17px var(--serif)}
 .method-box{margin-top:56px;padding:26px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}.method-box h2{font-size:20px;display:flex;gap:8px;align-items:center;margin-bottom:16px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:14px;color:var(--ink-2)}.two-col h4{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.two-col ol{padding-left:18px;display:grid;gap:6px}.dots{display:grid;gap:6px;padding-left:18px;list-style:disc}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:14px;color:var(--ink-2)}.two-col h3{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.two-col ol{padding-left:18px;display:grid;gap:6px}.dots{display:grid;gap:6px;padding-left:18px;list-style:disc}
 @media (max-width:760px){.two-col{grid-template-columns:1fr}}
 
 /* ---------- dark theme ---------- */

@@ -42,6 +42,7 @@ function LibraryAnalytics({ papers, go }) {
         <label className="select"><span>To</span><input className="yr" inputMode="numeric" value={to} onChange={(e) => setTo(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="year" aria-label="To year" /></label>
       </div>
       <p className="data-note" role="status">Based on <b>{subset.length}</b> of your {papers.filter((p) => !p.demo).length} saved publications · computed {day(ins.generatedAt)} · sample records excluded.</p>
+      <h2 className="sr-only">Your library in numbers</h2>
       <div className="insight-grid">
         <div className="panel"><h3>Publications by year</h3><ColumnChart data={ins.years.map((y) => ({ label: String(y.year), value: y.n }))} label="Publications by year" unit="papers" /></div>
         <div className="panel"><h3>Most frequent topics</h3><HBars rows={ins.topTopics.map((t) => ({ label: t.topic, n: t.n }))} label="Top topics" /></div>
@@ -91,6 +92,7 @@ function TopicExplorer({ service, papers }) {
       {d && (
         <>
           <p className="data-note" role="status"><b>{d.total.toLocaleString()}</b> works on OpenAlex match “{d.q}”{d.filters.yearFrom || d.filters.yearTo ? ` (${d.filters.yearFrom || '…'}–${d.filters.yearTo || '…'})` : ''} · retrieved {day(d.retrievedAt)} · counts cover all matches, but search matching is by words, so some results may be loosely related and some relevant work may be missed.</p>
+          <h2 className="sr-only">Topic results</h2>
           <div className="insight-grid">
             <div className="panel"><h3>Works per year</h3>{d.years.length > 1 ? <ColumnChart data={d.years.map((y) => ({ label: String(y.year), value: y.n }))} label={`Works per year matching ${d.q}`} /> : <p className="muted small">Not enough yearly data.</p>}<p className="muted small">The most recent year may be incomplete.</p></div>
             <div className="panel"><h3>Related research areas</h3><HBars rows={d.areas} label="Research areas" /><p className="muted small">OpenAlex field of each matching work.</p></div>
